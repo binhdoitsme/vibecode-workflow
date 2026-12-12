@@ -1,0 +1,24 @@
+/**
+ * Playwright TDD template (Phase 3) — copy to tests/e2e/<feature>.spec.ts
+ * Rules (CLAUDE.md §8):
+ *  - Written from acceptance criteria BEFORE implementation.
+ *  - Select by role/label/text — what the user sees, not CSS internals.
+ *  - Test title carries its AC ID. One AC behaviour per test.
+ */
+import { test, expect } from '@playwright/test';
+
+test.describe('FEAT-001: <feature name>', () => {
+  test('AC-001: <happy path behaviour>', async ({ page }) => {
+    await page.goto('/<route>');
+    await expect(page.getByRole('heading', { name: '<screen title>' })).toBeVisible();
+    await page.getByLabel('<field label>').fill('<value>');
+    await page.getByRole('button', { name: '<action>' }).click();
+    await expect(page.getByText('<expected outcome>')).toBeVisible();
+  });
+
+  test('AC-002: <error/edge behaviour>', async ({ page }) => {
+    await page.goto('/<route>');
+    await page.getByRole('button', { name: '<action>' }).click();
+    await expect(page.getByRole('alert')).toContainText('<expected error>');
+  });
+});

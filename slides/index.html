@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vibe Coding Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: editorial slide deck — paper/slate grounds, amber accent, phase chips encode process order */
+:root{
+  --bg:#f7f5f0; --bg2:#fffdf8; --fg:#1c2430; --muted:#5b6575; --line:#d8d2c4;
+  --accent:#b45309; --accent2:#0f766e; --accent-bg:#fef3c7; --chip:#eef2f7;
+  --card:#ffffff; --code-bg:#1c2430; --code-fg:#e8eef6; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --bg2:#171d27; --fg:#e8eef6; --muted:#9aa7b8; --line:#2b3546;
+    --accent:#f59e0b; --accent2:#2dd4bf; --accent-bg:#3a2c10; --chip:#1e2735;
+    --card:#1a2230; --code-bg:#0b0f16; --code-fg:#e8eef6; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --bg2:#171d27; --fg:#e8eef6; --muted:#9aa7b8; --line:#2b3546;
+  --accent:#f59e0b; --accent2:#2dd4bf; --accent-bg:#3a2c10; --chip:#1e2735;
+  --card:#1a2230; --code-bg:#0b0f16; --code-fg:#e8eef6; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family: Inter, ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:17px; line-height:1.55;
+  padding-left:max(12px, env(safe-area-inset-left,0px));
+  padding-right:max(12px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:"Space Grotesk", Inter, ui-sans-system, sans-serif; line-height:1.15; text-wrap:balance; margin:0 0 .4em}
+h1{font-size:clamp(2rem,6vw,3.6rem)}
+h2{font-size:clamp(1.5rem,4vw,2.3rem)}
+h3{font-size:1.05rem; letter-spacing:.02em}
+p{margin:.4em 0 .8em; max-width:84ch}
+a{color:var(--accent2)}
+code,.mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.92em}
+code{background:var(--chip); padding:.08em .35em; border-radius:6px}
+pre{background:var(--code-bg); color:var(--code-fg); padding:1rem 1.1rem; border-radius:12px; overflow-x:auto; font-size:.88rem; line-height:1.5}
+pre code{background:transparent; padding:0}
+.eyebrow{text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; color:var(--accent); margin:0 0 .6rem}
+.lede{font-size:1.15rem; color:var(--muted); max-width:78ch}
+.slide{
+  display:none; width:100%; max-width:1760px; margin:0 auto;
+  padding:14px 0 calc(96px + env(safe-area-inset-bottom,0px));
+}
+.slide.active{display:block}
+.slide-inner{
+  background:var(--bg2); border:1px solid var(--line); border-radius:20px;
+  padding:clamp(1.4rem,3vw,3rem);
+  box-shadow:0 12px 32px rgba(20,25,35,.08);
+  min-height:calc(100vh - 132px - env(safe-area-inset-bottom,0px));
+  display:flex; flex-direction:column; justify-content:center;
+}
+.grid{display:grid; gap:1rem}
+.grid2{grid-template-columns:1fr 1fr}
+.grid3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem; min-width:0}
+.card h3{margin-bottom:.35rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+ul,ol{margin:.3em 0 .8em; padding-left:1.3em} li{margin:.25em 0}
+.chips{display:flex; flex-wrap:wrap; gap:.45rem; margin:.7rem 0}
+.chip{display:inline-flex; align-items:center; gap:.35rem; background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:.28rem .7rem; font-size:.82rem; font-weight:600}
+.chip.skill{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+.chip.model-opus{border-color:var(--bad); color:var(--bad)}
+.chip.model-sonnet{border-color:var(--accent2); color:var(--accent2)}
+.chip.model-haiku{border-color:var(--muted); color:var(--muted)}
+.chip.out{font-weight:700}
+.chip.git{background:var(--code-bg);color:var(--code-fg);border-color:var(--code-bg)}
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:.8rem 0}
+table{border-collapse:collapse; width:100%; min-width:560px; font-size:.92rem}
+th,td{padding:.6rem .75rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--chip); font-size:.8rem; text-transform:uppercase; letter-spacing:.06em}
+.flow{display:flex; flex-wrap:wrap; gap:.5rem; align-items:stretch; margin:1rem 0}
+.flow-step{flex:1 1 140px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem; text-align:center; min-width:0}
+.flow-step b{display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent)}
+.flow-step span{font-weight:700}
+.arrow{align-self:center; color:var(--muted); font-weight:700}
+.callout{border-left:4px solid var(--accent); background:var(--accent-bg); padding:.9rem 1.1rem; border-radius:0 12px 12px 0; margin:1rem 0}
+.callout strong{color:var(--accent)}
+.kpi{display:flex; gap:1rem; flex-wrap:wrap}
+.kpi div{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem; flex:1 1 180px; min-width:0}
+.kpi b{font-size:1.5rem; display:block; font-variant-numeric:tabular-nums}
+/* Nav */
+.nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:20;
+  background:var(--bg2); border-top:1px solid var(--line);
+  padding:.7rem max(16px, env(safe-area-inset-right,0px)) calc(.7rem + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+  display:flex; align-items:center; gap:.8rem; justify-content:space-between;
+}
+.nav .counter{font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap}
+.nav .title{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.9rem; min-width:0}
+.btn{appearance:none; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:999px; padding:.55rem 1.1rem; font-weight:700; cursor:pointer; font-size:.95rem}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn:focus-visible, a:focus-visible{outline:3px solid var(--accent2); outline-offset:2px}
+.progress{position:fixed; top:0; left:0; height:4px; background:var(--accent); z-index:30; transition:width .25s ease}
+[hidden]{display:none!important}
+.tier-opus{color:var(--bad); font-weight:800} .tier-sonnet{color:var(--accent2); font-weight:800} .tier-haiku{color:var(--muted); font-weight:800}
+.check{list-style:none; padding-left:0} .check li::before{content:"☐  "; font-weight:700; color:var(--accent)}
+.done li::before{content:"☑  "; color:var(--good)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.langtoggle{display:flex; gap:.35rem; align-items:center}
+.langbtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:.45rem .85rem;font-weight:700;cursor:pointer;font-size:.85rem}
+.langbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.langbtn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.themebtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:.45rem .85rem;font-weight:700;cursor:pointer;font-size:.85rem;white-space:nowrap}
+.themebtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.themebtn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+body,.slide-inner,.card,.nav,.btn,.langbtn,.chip,th{background-color:var(--bg2)}
+body{background-color:var(--bg)}
+@media (max-width:560px){.nav .title{display:none}.btn{padding:.5rem .65rem}.themebtn{padding:.45rem .6rem}}
+@media print{
+  .nav,.progress{display:none}
+  body{background:#fff; color:#111}
+  .slide{display:block!important; page-break-after:always; padding:1rem 0}
+  .slide-inner{box-shadow:none; min-height:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress" style="width:0%"></div>
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Vibe Coding Workflow" data-title-vi="Quy trình Vibe Coding">
+  <div class="slide-inner">
+    <p class="eyebrow">Slideshow · BA + Testing first · Works offline</p>
+    <h1>Vibe coding,<br>the disciplined way</h1>
+    <p class="lede">A repeatable per-feature loop for someone whose superpower is business analysis &amp; testing — not engineering. Requirements become BA docs, BA docs become a UI prototype, the prototype becomes Playwright tests, and tests drive the full-stack build.</p>
+    <div class="chips">
+      <span class="chip skill">Skill: using-superpowers (always first)</span>
+      <span class="chip git">Git: one commit per phase</span>
+      <span class="chip">Stack example: Next.js + Playwright</span>
+      <span class="chip">Contract: CLAUDE.md</span>
+      <span class="chip">One worked example throughout: FEAT-001 payout reconciliation</span>
+    </div>
+    <p class="lede" style="margin-top:.6rem"><strong>One worked example, end to end:</strong> <code>FEAT-001 — 1-click payout reconciliation</code> (<code>INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js</code>). Every phase slide uses this same feature — no new example per step.</p>
+    <div class="kpi">
+      <div><b>6 phases</b><span class="muted">every feature, no skipping</span></div>
+      <div><b>7 artifacts</b><span class="muted">progress · docs · prototype · Gherkin tests · code · git · verify</span></div>
+      <div><b>3 model tiers</b><span class="muted">Opus / Sonnet / Haiku — spend where it decides</span></div>
+    </div>
+    <p class="small muted" style="margin-top:1rem">Navigate with → ← or space. Press <code>Home</code> for slide 1. Links like <code>#slide-8</code> jump straight to a phase.</p>
+  </div>
+</section>
+
+<!-- 2 WHY -->
+<section class="slide" data-title="Why BA + QA is the advantage" data-title-vi="Vì sao BA + QA là lợi thế">
+  <div class="slide-inner">
+    <p class="eyebrow">The reframe</p>
+    <h2>Your BA &amp; testing instincts are the pipeline</h2>
+    <p class="lede">Most AI-assisted building fails the same way: prompt → code → “looks right.” You already know how to prevent that — elicit, specify acceptance criteria, then prove behaviour. This workflow makes those habits executable.</p>
+    <div class="grid grid3">
+      <div class="card"><h3>If you can write…</h3><p><strong>A user story</strong> <span class="muted">→ you can spec</span> <code>US-###</code></p><p><strong>Acceptance criteria</strong> <span class="muted">→ you can write</span> <code>AC-###</code> Given/When/Then</p><p><strong>A test case</strong> <span class="muted">→ you can write</span> a Playwright test</p></div>
+      <div class="card"><h3>The agent does</h3><ul><li>Drafts the docs from your answers</li><li>Builds the clickable prototype</li><li>Writes the test code &amp; implementation</li><li>Runs suites and reports evidence</li></ul></div>
+      <div class="card"><h3>You keep control of</h3><ul><li>Ambiguity calls &amp; trade-offs</li><li>Scope: what is <em>out</em></li><li>Review gates between phases</li><li>“Done” — via traceability, not vibes</li></ul></div>
+    </div>
+    <div class="callout"><strong>Rule of the repo:</strong> code without BA docs and tests is a workflow failure — even if the demo appears to work.</div>
+  </div>
+</section>
+
+<!-- 3 LOOP -->
+<section class="slide" data-title="The loop at a glance" data-title-vi="Vòng lặp tổng quan">
+  <div class="slide-inner">
+    <p class="eyebrow">Every feature · same loop</p>
+    <h2>The loop at a glance</h2>
+    <div class="flow" aria-label="Six phase loop">
+      <div class="flow-step"><b>Phase 0</b><span>Template</span><br><small class="muted">Initiative or feature packet</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>Phase 1</b><span>BA docs</span><br><small class="muted">Stories · rules · ACs</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>Phase 2</b><span>UI prototype</span><br><small class="muted">Clickable, labelled</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>Phase 3</b><span>Playwright TDD</span><br><small class="muted">Tests first · red</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>Phase 4</b><span>Full-stack</span><br><small class="muted">Minimal code · green</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>Phase 5</b><span>Verify</span><br><small class="muted">Traceability · report</small></div>
+    </div>
+    <div class="grid grid2">
+      <div class="card"><h3>Inputs → Outputs per phase</h3><div class="tablewrap"><table><tr><th>Phase</th><th>In</th><th>Out</th></tr>
+      <tr><td>0</td><td>Idea / ask</td><td>Template packet</td></tr>
+      <tr><td>1</td><td>Packet</td><td><code>US / BR / AC</code></td></tr>
+      <tr><td>2</td><td>ACs</td><td>Prototype screens</td></tr>
+      <tr><td>3</td><td>ACs + prototype</td><td>Red Playwright specs</td></tr>
+      <tr><td>4</td><td>Red tests</td><td>Green Next.js code</td></tr>
+      <tr><td>5</td><td>Green suite</td><td>Matrix + progress log</td></tr></table></div></div>
+      <div class="card"><h3>One commit per phase gate</h3><p>Every phase ends with <code>feat(FEAT-001): phase N - …</code> committed <em>before</em> the next phase starts. Tests (red) land in git before code (green) — history itself proves TDD.</p><p class="small muted">Undo = <code>git revert &lt;hash&gt;</code> one phase, no history rewrite. See the Git slide (#slide-16).</p></div>
+      <div class="card"><h3>Two entry templates — pick first</h3><p><strong>New product?</strong> → <em>Product initiative</em> template (once per product).</p><p><strong>New capability?</strong> → <em>Feature request</em> template (per feature, the iteration packet).</p><p class="small muted">Next two slides cover each. Files: <code>docs/ba/templates/…</code></p></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skills: using-superpowers → brainstorming → writing-plans</span><span class="chip model-opus">Opus: phase-gate decisions</span></div>
+  </div>
+</section>
+
+<!-- 4 TEMPLATE INITIATIVE -->
+<section class="slide" data-title="Phase 0a · Product initiative template" data-title-vi="Giai đoạn 0a · Template initiative sản phẩm">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 0 · Once per product</p>
+    <h2>Template A: base product initiative</h2>
+    <p class="lede">Copy to <code>docs/ba/initiatives/INIT-###-&lt;slug&gt;.md</code>. Rarely changes — everything else traces back to it.</p>
+    <div class="grid grid2">
+      <div class="card"><h3>Sections</h3><ol><li><strong>Vision &amp; why now</strong> — problem, for whom (no solution yet)</li><li><strong>Goals &amp; KPIs</strong> — metric + target + measured-by</li><li><strong>Personas</strong> — who, jobs-to-be-done, pains</li><li><strong>Scope / non-goals</strong> — explicit out-list</li><li><strong>Constraints · assumptions · risks</strong></li><li><strong>Roadmap</strong> — epic-level <code>FEAT-###</code> list</li><li><strong>Stack &amp; data decisions</strong> · <strong>Glossary</strong> · <strong>Decision log</strong></li></ol></div>
+      <div class="card"><h3>Example rows (fill, don't copy blindly)</h3><div class="tablewrap"><table><tr><th>Persona</th><th>Job</th></tr><tr><td>Ops lead</td><td>Reconcile daily payouts in &lt; 15 min</td></tr><tr><td>Merchant</td><td>See why a payout differs from sales</td></tr></table></div><p class="small muted">KPI example: “failed reconciliations / week — target −50% in first month — measured from support tag <code>recon-fail</code>.”</p></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skill: brainstorming</span><span class="chip skill">Skill: aj-geddes…@business-analyst (~2.2K installs, optional)</span><span class="chip model-opus">Opus: vision, scope &amp; KPI trade-offs</span><span class="chip out">Out: INIT-###.md</span></div>
+  </div>
+</section>
+
+<!-- 5 TEMPLATE FEATURE -->
+<section class="slide" data-title="Phase 0b · Feature request template" data-title-vi="Giai đoạn 0b · Template feature request">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 0 · Per feature — the iteration packet</p>
+    <h2>Template B: feature request</h2>
+    <p class="lede">Copy to <code>docs/ba/features/FEAT-###-&lt;slug&gt;/</code>. That folder is the feature’s evidence trail for the whole loop.</p>
+    <div class="grid grid2">
+      <div class="card"><h3>Packet contents</h3><ul><li><code>feature-brief.md</code> — problem, outcome, scope / non-goals, assumptions</li><li><code>acceptance-criteria.md</code> — <code>AC-###</code> Given/When/Then + edge &amp; error cases</li><li><code>traceability.md</code> — <code>INIT → FEAT → US → AC → TC → code</code></li><li><code>progress-log.md</code> — one entry per iteration (see artifacts slide)</li></ul><p class="small muted">Templates live in <code>docs/ba/templates/</code> — five files: initiative, feature brief, ACs, traceability, progress log.</p></div>
+      <div class="card"><h3>Gate before coding</h3><ul class="check"><li>Brief reviewed; non-goals written down</li><li>Every <code>US-###</code> has ACs incl. edge/error</li><li>Open questions answered — or parked as stated assumptions</li><li>Reviewer can restate the feature from docs alone</li></ul></div>
+    </div>
+    <pre><code># FEAT-001: 1-click payout reconciliation
+As a Ops lead (US-001) I want to run reconciliation so that payouts match sales.
+AC-001  Given sales synced  When I click Run  Then diffs list with reasons
+AC-002  Given no sales      When I click Run  Then empty-state + "Nothing to reconcile"
+AC-003  Given no permission When I open Reconcile  Then access denied, no Run button
+AC-004  Given sync failed   When I click Run  Then error banner + Retry, no partial diffs</code></pre>
+    <div class="chips"><span class="chip skill">Skills: using-superpowers → brainstorming → writing-plans</span><span class="chip model-sonnet">Sonnet: drafting from settled answers</span><span class="chip model-opus">Opus: ambiguity calls</span><span class="chip out">Out: FEAT-###-* folder</span></div>
+  </div>
+</section>
+
+<!-- 6 PHASE 1 BA -->
+<section class="slide" data-title="Phase 1 · BA docs" data-title-vi="Giai đoạn 1 · Tài liệu BA">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 1 · BA docs</p>
+    <h2>From ask to testable specification</h2>
+    <div class="grid grid2">
+      <div class="card"><h3>Produce</h3><ul><li>User stories <code>US-###</code> (persona · capability · outcome)</li><li>Business rules <code>BR-###</code> with rationale</li><li>Acceptance criteria <code>AC-###</code> — Given/When/Then, observable in UI</li><li>Edge + error cases as their own ACs (empty, no permission, sync failed, duplicate run…)</li><li>Data/state notes + explicit non-goals</li></ul></div>
+      <div class="card"><h3>Quality bar (your QA nose applies)</h3><ul class="check"><li>Every AC observable without reading code</li><li>Happy + empty + error + permission per story</li><li>No vague words: “fast”, “easy” → measurable</li><li>A fresh reviewer can restate the feature</li></ul></div>
+    </div>
+    <pre><code>AC-003: No permission to run reconciliation (US-001)
+Given a signed-in user without the reconcile:run permission
+When they open Reconcile
+Then an access-denied message appears
+And the Run button is not shown
+Edge: permission granted mid-session → refresh restores Run.  Error: sync failed → banner + Retry (AC-004).</code></pre>
+    <div class="chips"><span class="chip skill">Skills: brainstorming · writing-plans</span><span class="chip skill">Candidate: aj-geddes/claude-code-bmad-skills@business-analyst</span><span class="chip model-opus">Opus: ambiguity &amp; trade-offs</span><span class="chip model-sonnet">Sonnet: drafting</span><span class="chip out">Out: stories + ACs in FEAT folder</span></div>
+  </div>
+</section>
+
+<!-- 7 PHASE 2 UI PROTOTYPE -->
+<section class="slide" data-title="Phase 2 · UI prototype" data-title-vi="Giai đoạn 2 · Prototype UI">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 2 · UI prototype</p>
+    <h2>Clickable beats correct — for now</h2>
+    <p class="lede">Prototype for <strong>FEAT-001</strong> in <code>prototypes/ui/reconcile/</code> — static HTML or page stubs with mock data. Every screen labelled with the <code>US</code>/<code>AC</code> IDs it illustrates: Run (<code>AC-001</code>), Diffs list (<code>AC-001</code>), Empty (<code>AC-002</code>), Access denied (<code>AC-003</code>), Sync-error banner (<code>AC-004</code>).</p>
+    <div class="grid grid3">
+      <div class="card"><h3>Build</h3><ul><li>Real labels &amp; copy from ACs</li><li>Happy path fully clickable</li><li>Empty + error states per AC</li><li>Mock data marked as mock</li></ul></div>
+      <div class="card"><h3>Walk it (gate)</h3><ul><li>Step every happy path end-to-end</li><li>Trigger each error/empty state</li><li>Disagreements → fix Phase 1 docs first</li><li>Record reviewer sign-off in brief</li></ul></div>
+      <div class="card"><h3>Why before tests?</h3><p>Playwright selectors target roles/labels — the prototype <em>is</em> the contract for what users see. Testing against it locks the UI vocabulary early.</p></div>
+    </div>
+    <div class="callout"><strong>Prototype ≠ product:</strong> no real data, no auth, no persistence yet. If it needs a backend to be reviewable, the AC is underspecified — go back to Phase 1.</div>
+    <div class="chips"><span class="chip skill">Skills: anthropics/skills@frontend-design (~1.2M) · mattpocock/skills@prototype</span><span class="chip model-sonnet">Sonnet: build from spec</span><span class="chip model-haiku">Haiku: mechanical variants (same card, empty state)</span><span class="chip out">Out: prototypes/ui/reconcile/</span></div>
+  </div>
+</section>
+
+<!-- 8 PHASE 3 TDD -->
+<section class="slide" data-title="Phase 3 · Playwright TDD" data-title-vi="Giai đoạn 3 · Playwright TDD">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 3 · UI-driven TDD · Playwright MCP</p>
+    <h2>Tests first. Watch them fail. Then build.</h2>
+    <div class="grid grid2">
+      <div class="card"><h3>Red → Green → Refactor</h3><ol><li><strong>Human layer first:</strong> Gherkin scenarios in <code>test-cases.feature</code> (<code>@TC-###</code>/<code>@AC-###</code>) — BA/QA review these</li><li>Generate specs from scenarios into <code>tests/e2e/&lt;feature&gt;.spec.ts</code></li><li>Run against prototype/app — confirm <strong>red for the right reason</strong></li><li>Implement minimal code to green (Phase 4)</li><li>Refactor while green only</li></ol><p class="small muted">Templates: <code>docs/ba/templates/test-cases-gherkin-template.md</code> · <code>tests/e2e/reconcile.feature.template</code></p></div>
+      <div class="card"><h3>Playwright rules</h3><ul><li>Select by role/label/text — what users see</li><li>Test title carries its ID: <code>AC-003: …</code> — reviewers cover-check the <code>.feature</code>, never code alone</li><li>One behaviour per test; edge/error ACs get their own tests</li><li>Use Playwright MCP to explore in-browser; commit the <code>.spec.ts</code></li><li>Flaky = bug. Fix it, don’t retry-and-hope</li></ul></div>
+    </div>
+    <pre><code>@TC-003 @AC-003
+Scenario: User without permission cannot run reconciliation
+  Given I am signed in without the "reconcile:run" permission
+  When I open "Reconcile"
+  Then I see an access-denied message
+  And the "Run reconciliation" button is not shown</code></pre>
+    <p class="small muted">↑ Review layer (plain language). Executable layer generated from it ↓</p>
+    <pre><code>test('AC-003: user without permission sees access denied', async ({ page }) =&gt; {
+  await page.goto('/reconcile');
+  await expect(page.getByRole('alert'))
+    .toContainText('access denied'); // fails today (red) — Phase 4 makes it pass
+  await expect(page.getByRole('button', { name: 'Run reconciliation' })).toBeHidden();
+});</code></pre>
+    <div class="chips"><span class="chip skill">Skills: test-driven-development (superpowers) · testdino-hq/playwright-skill (~6.2K) · affaan-m/ecc@browser-qa (~13.3K)</span><span class="chip model-sonnet">Sonnet: author tests</span><span class="chip model-opus">Opus: coverage review vs ACs</span><span class="chip model-haiku">Haiku: run suite + summarise failures</span><span class="chip out">Out: .feature (reviewed) + red specs in tests/e2e/</span></div>
+  </div>
+</section>
+
+<!-- 9 PHASE 4 FULLSTACK -->
+<section class="slide" data-title="Phase 4 · Full-stack prototype" data-title-vi="Giai đoạn 4 · Prototype full-stack">
+  <div class="slide-inner">
+    <p class="eyebrow">Phase 4 · Full-stack prototype · Next.js worked example</p>
+    <h2>Smallest code that turns the tests green</h2>
+    <div class="grid grid2">
+      <div class="card"><h3>Build (one repo)</h3><ul><li><code>app/</code> created here — first feature only</li><li>Pages from prototype + API route(s) the ACs need</li><li>Persistence stub → real DB only as ACs demand</li><li>Nothing beyond ACs: extra scope goes to a new FEAT</li></ul></div>
+      <div class="card"><h3>Before &amp; while building</h3><ul><li><code>writing-plans</code>: bite-sized tasks, each with its test</li><li>Multi-task? <code>subagent-driven-development</code></li><li>Refactor only while suite green</li><li>API shape is an Opus decision (below)</li></ul></div>
+    </div>
+    <pre><code>app/reconcile/page.tsx            # from prototypes/ui/reconcile/
+app/api/reconcile/run/route.ts    # AC-001 diffs · AC-003 permission → error shape
+app/api/reconcile/sync/route.ts   # AC-004 sync failure → banner + Retry
+tests/e2e/reconcile.spec.ts       # AC-001..AC-004 — the gate
+npm run test:e2e                  # green = Phase 4 done</code></pre>
+    <div class="chips"><span class="chip skill">Skills: writing-plans · test-driven-development · verification-before-completion</span><span class="chip model-sonnet">Sonnet: implement from plan</span><span class="chip model-opus">Opus: architecture / API shape + final review</span><span class="chip out">Out: executable app/</span></div>
+    <p class="small muted">Stack is an example, recorded in the initiative template (§8). Swap Vite+Express or another stack there — loop and artifacts stay identical.</p>
+  </div>
+</section>
+
+<!-- 10 ARTIFACTS -->
+<section class="slide" data-title="Mandatory artifacts" data-title-vi="Đầu ra bắt buộc">
+  <div class="slide-inner">
+    <p class="eyebrow">Every iteration · no exceptions</p>
+    <h2>Seven artifacts, every iteration</h2>
+    <p class="lede">An iteration missing any one is not done — whatever the demo looks like. Log them in <code>progress-log.md</code> and repeat them in the chat report.</p>
+    <div class="tablewrap"><table><tr><th>#</th><th>Artifact</th><th>Where</th><th>Done looks like</th></tr>
+    <tr><td>1</td><td><strong>Progress</strong></td><td><code>FEAT-###/progress-log.md</code> + chat report</td><td>Phase reached · decisions · next step · evidence</td></tr>
+    <tr><td>2</td><td><strong>BA docs</strong></td><td><code>FEAT-###/</code> brief, ACs</td><td>Updated to match reality; gates checked</td></tr>
+    <tr><td>3</td><td><strong>Prototype</strong></td><td><code>prototypes/ui/&lt;feature&gt;/</code></td><td>Walked vs ACs; screens labelled US/AC</td></tr>
+    <tr><td>4</td><td><strong>Human-readable test cases</strong></td><td><code>FEAT-###/test-cases.feature</code></td><td>Gherkin scenarios per AC; BA/QA-reviewed before code</td></tr>
+    <tr><td>5</td><td><strong>Playwright tests</strong></td><td><code>tests/e2e/&lt;feature&gt;.spec.ts</code></td><td>Generated from .feature; seen red → green</td></tr>
+    <tr><td>6</td><td><strong>Executable code</strong></td><td><code>app/…</code></td><td>Minimal code passing those tests</td></tr>
+    <tr><td>7</td><td><strong>Git commits</strong></td><td><code>git log</code> · <code>progress-log.md</code></td><td>One commit per phase; hashes recorded; tree clean at gates</td></tr></table></div>
+    <div class="callout"><strong>Evidence before assertions</strong> (<code>verification-before-completion</code>): quote the command output — <code>6 passed</code> — never just claim “it works.”</div>
+    <div class="chips"><span class="chip skill">Skill: verification-before-completion</span><span class="chip model-haiku">Haiku: draft progress-log entry from evidence</span></div>
+  </div>
+</section>
+
+<!-- 11 TRACEABILITY -->
+<section class="slide" data-title="Traceability worked example" data-title-vi="Ví dụ truy vết">
+  <div class="slide-inner">
+    <p class="eyebrow">The BA → QA spine</p>
+    <h2>Traceability: every AC earns a test</h2>
+    <p><code class="mono">INIT-001 → FEAT-001 → US-001 → AC-001 → Playwright TC → app/… code</code></p>
+    <div class="tablewrap"><table><tr><th>INIT</th><th>FEAT</th><th>US</th><th>AC</th><th>Playwright test</th><th>Code</th><th>Status</th></tr>
+    <tr><td>INIT-001</td><td>FEAT-001</td><td>US-001</td><td>AC-001 run reconciliation</td><td><code>AC-001: run…</code></td><td><code>app/reconcile</code></td><td>☑ verified</td></tr>
+    <tr><td>INIT-001</td><td>FEAT-001</td><td>US-001</td><td>AC-002 no sales — empty state</td><td><code>AC-002: empty…</code></td><td><code>app/reconcile</code></td><td>☑ green</td></tr>
+    <tr><td>INIT-001</td><td>FEAT-001</td><td>US-001</td><td>AC-003 no permission — access denied</td><td><code>AC-003: denied…</code></td><td><code>api/reconcile/run</code></td><td>☑ green</td></tr>
+    <tr><td>INIT-001</td><td>FEAT-001</td><td>US-001</td><td>AC-004 sync failed — banner + Retry</td><td><code>AC-004: sync…</code></td><td><code>api/reconcile/sync</code></td><td>☐ red</td></tr></table></div>
+    <div class="grid grid2">
+      <div class="card"><h3>Orphan checks (block Done)</h3><ul class="check"><li>No AC without a test</li><li>No test without an AC</li><li>No screen without US/AC label</li><li>No code beyond ACs (scope creep → new FEAT)</li></ul></div>
+      <div class="card"><h3>Maintain it</h3><p><code>traceability.md</code> in the FEAT folder, from <code>docs/ba/templates/traceability-matrix-template.md</code>. Update it in Phase 5 — Haiku can do the plumbing; Opus reviews gaps.</p></div>
+    </div>
+    <div class="chips"><span class="chip model-haiku">Haiku: matrix upkeep</span><span class="chip model-opus">Opus: gap review</span></div>
+  </div>
+</section>
+
+<!-- 12 SKILLS MAP -->
+<section class="slide" data-title="Skills map" data-title-vi="Bản đồ skill">
+  <div class="slide-inner">
+    <p class="eyebrow">Skill usage — named per phase, not decoration</p>
+    <h2>Skills map (verified via find-skills)</h2>
+    <p class="small muted">Counts from <code>npx skills find</code>, 2026-12-11 — approximate on purpose. Check installs/source before installing anything.</p>
+    <div class="tablewrap"><table><tr><th>Phase</th><th>Skills</th><th>Why / source</th></tr>
+    <tr><td>All</td><td><code>using-superpowers</code></td><td>Local superpowers — routes to the right process skill, always first</td></tr>
+    <tr><td>0–1</td><td><code>brainstorming</code> · <code>writing-plans</code></td><td>Local superpowers — before creative / multi-step work</td></tr>
+    <tr><td>1</td><td><code>aj-geddes/…@business-analyst</code> (~2.2K)</td><td>External BA candidate — <code>npx skills add aj-geddes/claude-code-bmad-skills@business-analyst</code></td></tr>
+    <tr><td>2</td><td><code>anthropics/skills@frontend-design</code> (~1.2M) · <code>mattpocock/skills@prototype</code></td><td>Official UI craft; throwaway-prototype discipline</td></tr>
+    <tr><td>3–4</td><td><code>test-driven-development</code> (superpowers, local; also <code>obra/superpowers</code> ~311K)</td><td>Red→green→refactor discipline</td></tr>
+    <tr><td>3</td><td><code>testdino-hq/playwright-skill</code> (~6.2K) · <code>affaan-m/ecc@browser-qa</code> (~13.3K)</td><td>Playwright authoring &amp; browser-QA candidates</td></tr>
+    <tr><td>4–5</td><td><code>subagent-driven-development</code> · <code>verification-before-completion</code></td><td>Execute plans task-by-task; evidence before “done”</td></tr></table></div>
+    <p class="small">Find more anytime: <code>npx skills find "business analysis"</code> · <code>"playwright testing qa"</code> · <code>"test driven development"</code>. Note the chosen skill in the feature’s progress log. If a skill conflicts with <code>CLAUDE.md</code>, CLAUDE.md wins on workflow.</p>
+  </div>
+</section>
+
+<!-- 13 MODEL TIERS -->
+<section class="slide" data-title="Subagents &amp; model tiers" data-title-vi="Subagent &amp; tầng model">
+  <div class="slide-inner">
+    <p class="eyebrow">Token economics · subagents per phase</p>
+    <h2>Match model power to ambiguity — not task size</h2>
+    <div class="tablewrap"><table><tr><th>Tier</th><th>Use for</th><th>In this workflow</th></tr>
+    <tr><td><span class="tier-opus">Opus — better</span></td><td>Ambiguity, architecture, independent review</td><td>Phase 1 trade-offs · Phase 3 coverage review · Phase 4 API shape + final review</td></tr>
+    <tr><td><span class="tier-sonnet">Sonnet — mid</span></td><td>Implementation from a settled spec/plan</td><td>Phases 2–4 build: prototype, tests, code</td></tr>
+    <tr><td><span class="tier-haiku">Haiku — lower</span></td><td>Mechanical, well-specified, high-volume</td><td>Progress-log drafts · traceability upkeep · suite-run summaries</td></tr></table></div>
+    <div class="grid grid2">
+      <div class="card"><h3>Spawn rules</h3><ul><li>Fresh subagent per review gate — independence is the point</li><li>Parallelise independent checks (coverage ∥ doc consistency)</li><li>Reviewer gets code + criteria, <em>not</em> author’s conclusion</li><li><code>Agent</code> types: <code>Plan</code> design · <code>Explore</code> sweeps · fork/general for builds</li></ul></div>
+      <div class="card"><h3>Don’t spawn when…</h3><ul><li>1–2 tool calls answer it (lookup, trivial edit)</li><li>Steps depend on each other (sequential by design)</li><li>The plan already carries the decision — just execute</li></ul><p class="small muted">Main session keeps plan + synthesis. Subagents return conclusions, not file dumps.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 RISKS -->
+<section class="slide" data-title="Risks &amp; anti-patterns" data-title-vi="Rủi ro &amp; phản-pattern">
+  <div class="slide-inner">
+    <p class="eyebrow">Failure modes to design against</p>
+    <h2>Risks &amp; anti-patterns</h2>
+    <div class="tablewrap"><table><tr><th>Anti-pattern</th><th>Symptom</th><th>Workflow counter</th></tr>
+    <tr><td>Prompt → code, no docs</td><td>Demo works, nobody can say what it should do</td><td>Phase 0–1 gate; five artifacts rule</td></tr>
+    <tr><td>Tests written after code</td><td>Tests mirror bugs; false confidence</td><td>Phase 3 red-first, AC-titled tests</td></tr>
+    <tr><td>Happy-path only</td><td>Empty/error states explode in real use</td><td>Edge/error ACs mandatory per story</td></tr>
+    <tr><td>Prototype becomes product</td><td>Mock data ships; tech debt fossilises</td><td>Label mocks; Phase 4 rebuilds to green</td></tr>
+    <tr><td>Selector-coupled tests</td><td>Every restyle breaks the suite</td><td>Role/label/text selectors (Playwright rule 2)</td></tr>
+    <tr><td>Uncommitted phase work</td><td>Big-bang commit; nothing revertable or reviewable per phase</td><td>One commit per phase gate; hashes in progress log</td></tr>
+    <tr><td>Opus for everything</td><td>Slow, expensive, same answers</td><td>Tier table — Haiku/Sonnet by default</td></tr></table></div>
+    <div class="callout"><strong>Review Focus habit:</strong> for each feature, list the five inputs/failures the spec is silent on (empty, huge, duplicate, forbidden, offline…) and pin each with an AC + test before building.</div>
+  </div>
+</section>
+
+<!-- 15 FIRST FEATURE -->
+<section class="slide" data-title="Your first feature" data-title-vi="Feature đầu tiên của bạn">
+  <div class="slide-inner">
+    <p class="eyebrow">Do this next</p>
+    <h2>Your first feature: checklist</h2>
+    <div class="grid grid2">
+      <div class="card"><h3>Set up (once)</h3><ul class="check"><li>New project? <code>cp -R scaffold/. &lt;new-project&gt;/</code> first — then open this deck; skim <code>CLAUDE.md</code> §2–3</li><li>Copy initiative <em>or</em> feature template</li><li>Fill vision/peers or brief + non-goals</li><li>Write <code>US</code> + <code>AC</code> incl. edge/error (Phase 1)</li></ul></div>
+      <div class="card"><h3>Build &amp; prove</h3><ul class="check"><li>Prototype in <code>prototypes/ui/&lt;feature&gt;/</code>; walk ACs (Phase 2)</li><li>Playwright specs from ACs; run red (Phase 3)</li><li>Next.js <code>app/</code> minimal → green (Phase 4)</li><li>Traceability complete; progress log; report (Phase 5)</li><li>One <code>feat(FEAT-001): phase N</code> commit per phase; hashes in log</li></ul></div>
+    </div>
+    <pre><code># repo commands the loop assumes
+npx skills find "playwright testing qa"   # discover/verify skills
+npm run test:e2e                          # or: npx playwright test
+# evidence line for progress log:  "tests/e2e/reconcile.spec.ts → 4 passed"</code></pre>
+    <div class="chips"><span class="chip skill">Start: using-superpowers → brainstorming</span><span class="chip out">Definition of Done: CLAUDE.md §10</span></div>
+  </div>
+</section>
+
+<!-- 16 GIT -->
+<section class="slide" data-title="Git · one commit per phase" data-title-vi="Git · một commit mỗi giai đoạn">
+  <div class="slide-inner">
+    <p class="eyebrow">Revertability · progress ledger · every phase</p>
+    <h2>Git: one commit per phase, no exceptions</h2>
+    <p class="lede">FEAT-001 through git — the same feature, one atomic commit at each gate. History is your undo button <em>and</em> your progress report.</p>
+    <div class="tablewrap"><table><tr><th>Phase</th><th>Commit subject</th><th>Contains</th><th>Hash → progress log</th></tr>
+    <tr><td>0 Template</td><td><code>feat(FEAT-001): phase 0 - template</code></td><td>Feature packet</td><td>☐ recorded</td></tr>
+    <tr><td>1 BA docs</td><td><code>feat(FEAT-001): phase 1 - BA docs (US/AC)</code></td><td>US-001 · AC-001…004</td><td>☐ recorded</td></tr>
+    <tr><td>2 Prototype</td><td><code>feat(FEAT-001): phase 2 - UI prototype</code></td><td><code>prototypes/ui/reconcile/</code></td><td>☐ recorded</td></tr>
+    <tr><td>3 TDD red</td><td><code>feat(FEAT-001): phase 3 - Playwright TDD (red)</code></td><td><code>tests/e2e/reconcile.spec.ts</code> (failing)</td><td>☐ recorded</td></tr>
+    <tr><td>4 Green</td><td><code>feat(FEAT-001): phase 4 - run slice</code></td><td>Minimal code to green, per slice</td><td>☐ recorded</td></tr>
+    <tr><td>5 Verify</td><td><code>feat(FEAT-001): phase 5 - verify + progress</code></td><td>Traceability · progress log</td><td>☐ recorded</td></tr></table></div>
+    <div class="grid grid2">
+      <div class="card"><h3>Rules</h3><ul><li>Commit at the gate, <em>before</em> the next phase — never one big-bang at the end</li><li>Red commit before any code commit: history proves TDD</li><li>One concern per commit; refactor separate, only while green</li><li><code>git status</code> clean for the phase's files before moving on</li></ul></div>
+      <div class="card"><h3>Revert, don't rewrite</h3><p>Undo one phase: <code>git revert &lt;hash&gt;</code> — history preserved, safe on shared branches.</p><p class="small muted">Never <code>reset --hard</code> / force-push shared history. Branch per feature (<code>feat/FEAT-001-reconcile</code>) recommended; solo may use <code>main</code> — per-phase commits still apply. Full rules: <code>CLAUDE.md §12</code>.</p></div>
+    </div>
+    <pre><code>git add docs/ba/features/FEAT-001-reconcile tests/e2e/reconcile.spec.ts
+git commit -m "feat(FEAT-001): phase 3 - Playwright TDD (red)"   # then Phase 4 code
+git revert &lt;phase-3-hash&gt;                                     # undo exactly one phase</code></pre>
+    <div class="chips"><span class="chip git">Git: feat(FEAT-###): phase N - …</span><span class="chip model-haiku">Haiku: paste hashes into progress log</span><span class="chip out">Out: clean tree per gate</span></div>
+  </div>
+</section>
+
+<!-- 17 APPENDIX -->
+<section class="slide" data-title="Appendix · repo map &amp; links" data-title-vi="Phụ lục · bản đồ repo &amp; link">
+  <div class="slide-inner">
+    <p class="eyebrow">Appendix</p>
+    <h2>Repo map &amp; where to go deeper</h2>
+    <div class="tablewrap"><table><tr><th>Path</th><th>What</th></tr>
+    <tr><td><code>CLAUDE.md</code></td><td>Agent contract — loop, artifacts, skills, tiers, git, Done (§1–12)</td></tr>
+    <tr><td><code>slides/index.html</code></td><td>This deck (single file, offline, <code>#slide-N</code> links)</td></tr>
+    <tr><td><code>.gitignore</code> · git history</td><td>Per-phase commits (<code>CLAUDE.md §12</code>); <code>git log</code> is the progress ledger</td></tr>
+    <tr><td><code>scaffold/</code></td><td>Copy-paste starter for new projects — starter <code>CLAUDE.md</code> + templates + FEAT-001 packet (<code>cp -R scaffold/. …</code>)</td></tr>
+    <tr><td><code>docs/ba/templates/</code></td><td>Initiative · feature brief · ACs · traceability · progress log · Gherkin test cases</td></tr>
+    <tr><td><code>docs/ba/initiatives/</code> · <code>features/</code></td><td>Instantiated <code>INIT-###</code> / <code>FEAT-###-&lt;slug&gt;/</code> packets</td></tr>
+    <tr><td><code>prototypes/ui/</code> · <code>tests/e2e/</code></td><td>Phase 2 prototypes · Phase 3 specs (written first)</td></tr>
+    <tr><td><code>docs/superpowers/specs|plans/</code></td><td>Design + plan per workflow/app change</td></tr></table></div>
+    <div class="grid grid2">
+      <div class="card"><h3>Skill discovery</h3><pre><code>npx skills find "business analysis requirements"
+npx skills find "playwright testing qa"
+npx skills add testdino-hq/playwright-skill@playwright-skill</code></pre><p class="small muted">Verify installs/source on <a href="https://skills.sh/">skills.sh</a> before adopting. Prefer 1K+ installs, official sources.</p></div>
+      <div class="card"><h3>Presenting</h3><ul><li>Open the file directly — no server, no build</li><li><code>→</code>/<code>←</code>/space, on-screen buttons, slide counter</li><li><code>#slide-8</code> deep-links Phase 3 for sharing</li><li>Print stylesheet: one slide per page</li></ul></div>
+    </div>
+    <p class="small muted">Built per <code>docs/superpowers/specs/2026-12-11-vibe-coding-workflow-design.md</code> · Plan: <code>docs/superpowers/plans/2026-12-11-vibe-coding-workflow.md</code></p>
+  </div>
+</section>
+
+<nav class="nav" data-i18n-aria="nav" aria-label="Slide navigation">
+  <button class="btn" id="prev" type="button">← Prev</button>
+  <div class="langtoggle" role="group" aria-label="Language">
+    <button class="langbtn" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="langbtn" id="lang-vi" type="button" aria-pressed="false">VI</button>
+  </div>
+  <button class="themebtn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">🌙 Dark</button>
+  <div style="min-width:0;flex:1;text-align:center">
+    <div class="counter" id="counter">1 / 17</div>
+    <div class="title" id="navtitle"></div>
+  </div>
+  <button class="btn" id="next" type="button">Next →</button>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var navtitle = document.getElementById('navtitle');
+  var bar = document.getElementById('progress');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var idx = 0;
+  function parseHash(){
+    var m = location.hash.match(/^#slide-(\d+)$/);
+    if(m){ var n = parseInt(m[1],10); if(n>=1 && n<=slides.length) return n-1; }
+    return 0;
+  }
+  function render(i, push){
+    idx = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===idx); });
+    counter.textContent = (idx+1) + ' / ' + slides.length;
+    var _t=document.documentElement.lang==='vi'&&slides[idx].getAttribute('data-title-vi'); navtitle.textContent = _t||slides[idx].getAttribute('data-title')||'';
+    bar.style.width = ((idx+1)/slides.length*100) + '%';
+    prev.disabled = idx===0; next.disabled = idx===slides.length-1;
+    if(push !== false){
+      var h = '#slide-' + (idx+1);
+      if(location.hash !== h){ history.replaceState(null,'',h); }
+    }
+    window.scrollTo(0,0);
+  }
+  function go(d){ render(idx+d); }
+  prev.addEventListener('click', function(){ go(-1); });
+  next.addEventListener('click', function(){ go(1); });
+  document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(-1); }
+    else if(e.key==='t'||e.key==='T'){ if(typeof themeToggle==='function') themeToggle(); }
+    else if(e.key==='Home'){ render(0); }
+    else if(e.key==='End'){ render(slides.length-1); }
+  });
+  // touch swipe (lightweight)
+  var sx=null;
+  document.addEventListener('touchstart', function(e){ sx=e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(sx===null) return; var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50){ go(dx<0?1:-1); } sx=null;
+  }, {passive:true});
+  window.addEventListener('hashchange', function(){ render(parseHash(), false); });
+  render(parseHash(), false);
+
+/* ===== i18n (EN default / VI) — text nodes translated by English key; code, paths, IDs stay English ===== */
+var I18N_VI = {
+ "# FEAT-001: 1-click payout reconciliation As a Ops lead (US-001) I want to run reconciliation so that payouts match sales. AC-001 Given sales synced When I click Run Then diffs list with reasons AC-002 Given no sales When I click Run Then empty-state + \"Nothing to reconcile\" AC-003 Given no permission When I open Reconcile Then access denied, no Run button AC-004 Given sync failed When I click Run Then error banner + Retry, no partial diffs": "# FEAT-001: Đối soát khoản chi một chạm — Với vai trò Trưởng vận hành (US-001) tôi muốn chạy đối soát để khoản chi khớp doanh số. AC-001 Given doanh số đã đồng bộ When tôi nhấp Run Then danh sách chênh lệch kèm lý do AC-002 Given không có doanh số When tôi nhấp Run Then trạng thái trống + \"Không có gì để đối soát\" AC-003 Given không có quyền When tôi mở Reconcile Then từ chối truy cập, không có nút Run AC-004 Given đồng bộ lỗi When tôi nhấp Run Then banner lỗi + Retry, không có chênh lệch một phần",
+ "# repo commands the loop assumes npx skills find \"playwright testing qa\" # discover/verify skills npm run test:e2e # or: npx playwright test # evidence line for progress log: \"tests/e2e/reconcile.spec.ts → 4 passed\"": "# lệnh repo mà vòng lặp giả định npx skills find \"playwright testing qa\" # khám phá/kiểm chứng skill npm run test:e2e # hoặc: npx playwright test # dòng bằng chứng cho nhật ký tiến độ: \"tests/e2e/reconcile.spec.ts → 4 passed\"",
+ "(@TC-###": "(@TC-###",
+ "(failing)": "(đang fail)",
+ "(persona · capability · outcome)": "(persona · năng lực · kết quả)",
+ "(superpowers, local; also": "(superpowers, cục bộ; cũng có",
+ "(~1.2M) ·": "(~1,2M) ·",
+ "(~13.3K)": "(~13,3K)",
+ "(~2.2K)": "(~2,2K)",
+ "(~6.2K) ·": "(~6,2K) ·",
+ ")": ")",
+ ") recommended; solo may use": ") khuyến nghị; làm một mình có thể dùng",
+ ") — BA/QA review these": ") — BA/QA duyệt các kịch bản này",
+ "), Access denied (": "), Từ chối truy cập (",
+ "), Diffs list (": "), Danh sách chênh lệch (",
+ "), Empty (": "), Trống (",
+ "), Sync-error banner (": "), Banner lỗi đồng bộ (",
+ "). Every phase slide uses this same feature — no new example per step.": "). Mọi slide theo giai đoạn đều dùng feature này — không đổi ví dụ mỗi bước.",
+ ")/": " )/",
+ "): quote the command output —": " ): trích output lệnh —",
+ "+ chat report": "+ báo cáo chat",
+ "+ templates + FEAT-001 packet (": "+ template + gói FEAT-001 (",
+ ", 2026-12-11 — approximate on purpose. Check installs/source before installing anything.": ", 2026-12-11 — con số xấp xỉ có chủ đích. Kiểm tra lượt cài/nguồn trước khi cài bất cứ thứ gì.",
+ ", CLAUDE.md wins on workflow.": ", CLAUDE.md thắng về workflow.",
+ ", never code alone": ", không đọc code một mình",
+ ". Note the chosen skill in the feature’s progress log. If a skill conflicts with": ". Ghi skill đã chọn vào nhật ký tiến độ của feature. Nếu skill xung đột với",
+ ". Rarely changes — everything else traces back to it.": ". Hiếm khi thay đổi — mọi thứ khác đều truy vết về đây.",
+ ". That folder is the feature’s evidence trail for the whole loop.": ". Thư mục đó là dấu vết bằng chứng của feature trong toàn bộ vòng lặp.",
+ ". Update it in Phase 5 — Haiku can do the plumbing; Opus reviews gaps.": ". Cập nhật ở Giai đoạn 5 — Haiku làm việc cơ học; Opus duyệt chỗ thiếu.",
+ ".feature": ".feature",
+ "/ force-push shared history. Branch per feature (": "/ force-push lịch sử dùng chung. Nhánh theo feature (",
+ "/space, on-screen buttons, slide counter": "/phím cách, nút trên màn hình, bộ đếm slide",
+ "0 Template": "0 Template",
+ "1 BA docs": "1 Tài liệu BA",
+ "1–2 tool calls answer it (lookup, trivial edit)": "1–2 lệnh trả lời được (tra cứu, sửa nhỏ)",
+ "2 Prototype": "2 Prototype",
+ "3 TDD red": "3 TDD red",
+ "3 model tiers": "3 tầng model",
+ "4 Green": "4 Green",
+ "5 Verify": "5 Kiểm chứng",
+ "5 artifacts": "5 đầu ra",
+ "6 artifacts": "6 đầu ra",
+ "6 phases": "6 giai đoạn",
+ "7 artifacts": "7 đầu ra",
+ ": bite-sized tasks, each with its test": ": việc nhỏ từng phần, mỗi phần có test",
+ "; walk ACs (Phase 2)": "; đi qua các AC (Giai đoạn 2)",
+ "@AC-###": "@AC-###",
+ "@TC-003 @AC-003 Scenario: User without permission cannot run reconciliation Given I am signed in without the \"reconcile:run\" permission When I open \"Reconcile\" Then I see an access-denied message And the \"Run reconciliation\" button is not shown": "@TC-003 @AC-003 Scenario: Người không có quyền không chạy được đối soát Given tôi đăng nhập không có quyền \"reconcile:run\" When tôi mở \"Reconcile\" Then tôi thấy thông báo từ chối truy cập And nút \"Run reconciliation\" không hiển thị",
+ "A fresh reviewer can restate the feature": "Một người duyệt mới có thể mô tả lại feature",
+ "A repeatable per-feature loop for someone whose superpower is business analysis & testing — not engineering. Requirements become BA docs, BA docs become a UI prototype, the prototype becomes Playwright tests, and tests drive the full-stack build.": "Một vòng lặp lặp lại cho từng feature, dành cho người có siêu năng lực về phân tích nghiệp vụ & kiểm thử — không phải kỹ thuật. Yêu cầu trở thành tài liệu BA, tài liệu BA trở thành prototype UI, prototype trở thành test Playwright, và test dẫn dắt việc xây dựng full-stack.",
+ "A test case": "Một test case",
+ "A user story": "Một user story",
+ "AC-001 run reconciliation": "AC-001 chạy đối soát",
+ "AC-001: run…": "AC-001: chạy…",
+ "AC-002 no sales — empty state": "AC-002 không có doanh số — trạng thái trống",
+ "AC-002: empty…": "AC-002: trống…",
+ "AC-003 Given no permission When I open Reconcile Then access denied, no Run button AC-004 Given sync failed When I click Run Then error banner + Retry, no partial diffs": "AC-003 Given không có quyền When tôi mở Reconcile Then từ chối truy cập, không có nút Run AC-004 Given đồng bộ lỗi When tôi nhấp Run Then banner lỗi + Retry, không có chênh lệch một phần",
+ "AC-003 no permission — access denied": "AC-003 không có quyền — từ chối truy cập",
+ "AC-003: No permission to run reconciliation (US-001) Given a signed-in user without the reconcile:run permission When they open Reconcile Then an access-denied message appears And the Run button is not shown Edge: permission granted mid-session → refresh restores Run. Error: sync failed → banner + Retry (AC-004).": "AC-003: Không có quyền chạy đối soát (US-001) Given người dùng đã đăng nhập nhưng không có quyền reconcile:run When họ mở trang Reconcile Then thông báo từ chối truy cập xuất hiện And nút Run không hiển thị Biên: cấp quyền giữa phiên → làm mới trang khôi phục nút Run. Lỗi: đồng bộ thất bại → banner + Retry (AC-004).",
+ "AC-003: denied…": "AC-003: bị từ chối…",
+ "AC-003: expired…": "AC-003: hết hạn…",
+ "AC-004 sync failed — banner + Retry": "AC-004 đồng bộ lỗi — banner + Retry",
+ "AC-004: redeemed…": "AC-004: đã dùng…",
+ "AC-004: sync…": "AC-004: đồng bộ…",
+ "API shape is an Opus decision (below)": "Hình dạng API là quyết định của Opus (bên dưới)",
+ "Acceptance criteria": "Tiêu chí nghiệm thu",
+ "Agent contract — loop, artifacts, skills, tiers, Done (§1–11)": "Hợp đồng agent — vòng lặp, đầu ra, skill, tầng model, Done (§1–11)",
+ "Agent contract — loop, artifacts, skills, tiers, git, Done (§1–12)": "Hợp đồng agent — vòng lặp, đầu ra, skill, tầng, git, Done (§1–12)",
+ "All": "Tất cả",
+ "Ambiguity calls & trade-offs": "Các quyết định mơ hồ & đánh đổi",
+ "Ambiguity, architecture, independent review": "Mơ hồ, kiến trúc, duyệt độc lập",
+ "An iteration missing any one is not done — whatever the demo looks like. Log them in": "Một vòng lặp thiếu bất kỳ đầu ra nào là chưa xong — dù demo trông thế nào. Ghi vào",
+ "Anti-pattern": "Phản-pattern",
+ "Appendix": "Phụ lục",
+ "Appendix · repo map & links": "Phụ lục · bản đồ repo & link",
+ "Artifact": "Đầu ra",
+ "BA docs": "Tài liệu BA",
+ "Before & while building": "Trước & trong khi xây dựng",
+ "Big-bang commit; nothing revertable or reviewable per phase": "Một commit khổng lồ; không hoàn tác/duyệt được theo giai đoạn",
+ "Brief reviewed; non-goals written down": "Brief đã duyệt; ngoài phạm vi đã ghi rõ",
+ "Build": "Xây dựng",
+ "Build & prove": "Xây dựng & chứng minh",
+ "Build (one repo)": "Xây dựng (một repo)",
+ "Builds the clickable prototype": "Xây dựng prototype bấm được",
+ "Built per": "Xây dựng theo",
+ "Business rules": "Quy tắc nghiệp vụ",
+ "CLAUDE.md": "CLAUDE.md",
+ "CLAUDE.md §12": "CLAUDE.md §12",
+ "Candidate: aj-geddes/claude-code-bmad-skills@business-analyst": "Ứng viên: aj-geddes/claude-code-bmad-skills@business-analyst",
+ "Clickable beats correct — for now": "Bấm được quan trọng hơn đúng — ở bước này",
+ "Clickable, labelled": "Bấm được, có nhãn",
+ "Commit at the gate,": "Commit tại cổng duyệt,",
+ "Commit subject": "Tiêu đề commit",
+ "Constraints · assumptions · risks": "Ràng buộc · giả định · rủi ro",
+ "Contains": "Chứa",
+ "Contract: CLAUDE.md": "Hợp đồng làm việc: CLAUDE.md",
+ "Copy initiative": "Sao chép template initiative",
+ "Copy to": "Sao chép tới",
+ "Copy-paste starter for new projects — starter": "Starter sẵn sàng sao chép cho dự án mới —",
+ "Counts from": "Số lượt từ",
+ "Data/state notes + explicit non-goals": "Ghi chú dữ liệu/trạng thái + ngoài phạm vi rõ ràng",
+ "Decision log": "Nhật ký quyết định",
+ "Definition of Done: CLAUDE.md §10": "Định nghĩa Xong: CLAUDE.md §10",
+ "Demo works, nobody can say what it should do": "Demo chạy, không ai nói được nó phải làm gì",
+ "Design + plan per workflow/app change": "Thiết kế + kế hoạch cho mỗi thay đổi workflow/app",
+ "Disagreements → fix Phase 1 docs first": "Bất đồng → sửa tài liệu Giai đoạn 1 trước",
+ "Do this next": "Làm tiếp theo",
+ "Done looks like": "Xong trông như",
+ "Don’t spawn when…": "Đừng khởi tạo khi…",
+ "Drafts the docs from your answers": "Soạn tài liệu từ câu trả lời của bạn",
+ "Edge + error cases as their own ACs (empty, duplicate, expired, no permission…)": "Trường hợp biên + lỗi thành AC riêng (trống, trùng, hết hạn, không có quyền…)",
+ "Edge + error cases as their own ACs (empty, no permission, sync failed, duplicate run…)": "Trường hợp biên + lỗi thành AC riêng (trống, không quyền, đồng bộ lỗi, chạy trùng…)",
+ "Edge/error ACs mandatory per story": "AC biên/lỗi bắt buộc cho mỗi story",
+ "Empty + error states per AC": "Trạng thái trống + lỗi theo AC",
+ "Empty/error states explode in real use": "Trạng thái trống/lỗi bùng nổ khi dùng thật",
+ "Every": "Mỗi",
+ "Every AC observable without reading code": "Mọi AC đều quan sát được mà không cần đọc code",
+ "Every feature · same loop": "Mọi feature · cùng một vòng lặp",
+ "Every iteration · no exceptions": "Mỗi vòng lặp · không ngoại lệ",
+ "Every phase ends with": "Mỗi giai đoạn kết thúc bằng",
+ "Every restyle breaks the suite": "Mỗi lần đổi giao diện là vỡ suite",
+ "Evidence before assertions": "Bằng chứng trước khẳng định",
+ "Example rows (fill, don't copy blindly)": "Dòng ví dụ (điền, đừng sao chép mù quáng)",
+ "Executable code": "Code chạy được",
+ "Execute plans task-by-task; evidence before “done”": "Thực thi kế hoạch theo từng việc; bằng chứng trước “xong”",
+ "External BA candidate —": "Ứng viên BA bên ngoài —",
+ "FEAT-###/test-cases.feature": "FEAT-###/test-cases.feature",
+ "FEAT-001": "FEAT-001",
+ "FEAT-001 through git — the same feature, one atomic commit at each gate. History is your undo button": "FEAT-001 qua git — cùng feature, một commit nguyên tử tại mỗi cổng. Lịch sử là nút hoàn tác của bạn",
+ "FEAT-001 — 1-click payout reconciliation": "FEAT-001 — đối soát khoản chi một chạm",
+ "FEAT-001 — 1-click payout reconciliation (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Every phase slide uses this same feature — no new example per step.": "FEAT-001 — đối soát khoản chi một chạm (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Mọi slide theo giai đoạn đều dùng feature này — không đổi ví dụ mỗi bước.",
+ "Failure modes to design against": "Các dạng thất bại cần phòng",
+ "Feature packet": "Gói feature",
+ "Fill vision/peers or brief + non-goals": "Điền tầm nhìn/các bên liên quan hoặc brief + ngoài phạm vi",
+ "Find more anytime:": "Tìm thêm bất cứ lúc nào:",
+ "Five artifacts, every iteration": "Năm đầu ra, mỗi vòng lặp",
+ "Flaky = bug. Fix it, don’t retry-and-hope": "Flaky = lỗi. Sửa nó, đừng thử lại rồi hy vọng",
+ "Fresh subagent per review gate — independence is the point": "Một subagent mới cho mỗi cổng duyệt — độc lập là mục đích",
+ "From ask to testable specification": "Từ yêu cầu tới đặc tả kiểm chứng được",
+ "Gate before coding": "Cổng duyệt trước khi code",
+ "Generate specs from scenarios into": "Sinh spec từ kịch bản vào",
+ "Generated from .feature; seen red → green": "Sinh từ .feature; đã thấy red → green",
+ "Gherkin scenarios in": "Kịch bản Gherkin tại",
+ "Gherkin scenarios per AC; BA/QA-reviewed before code": "Kịch bản Gherkin theo AC; BA/QA duyệt trước khi code",
+ "Git commits": "Commit git",
+ "Git · one commit per phase": "Git · một commit mỗi giai đoạn",
+ "Git: feat(FEAT-###): phase N - …": "Git: feat(FEAT-###): phase N - …",
+ "Git: one commit per phase": "Git: một commit mỗi giai đoạn",
+ "Git: one commit per phase, no exceptions": "Git: một commit mỗi giai đoạn, không ngoại lệ",
+ "Given/When/Then + edge & error cases": "Given/When/Then + trường hợp biên & lỗi",
+ "Glossary": "Thuật ngữ",
+ "Goals & KPIs": "Mục tiêu & KPI",
+ "Green Next.js code": "Code Next.js (green)",
+ "Green suite": "Bộ test (green)",
+ "Haiku — lower": "Haiku — thấp hơn",
+ "Haiku: draft progress-log entry from evidence": "Haiku: soạn mục nhật ký tiến độ từ bằng chứng",
+ "Haiku: matrix upkeep": "Haiku: duy trì ma trận",
+ "Haiku: mechanical variants (same card, empty state)": "Haiku: biến thể cơ học (cùng card, trạng thái trống)",
+ "Haiku: paste hashes into progress log": "Haiku: dán hash vào nhật ký tiến độ",
+ "Haiku: run suite + summarise failures": "Haiku: chạy suite + tóm tắt lỗi",
+ "Happy + empty + error + permission per story": "Happy + trống + lỗi + quyền cho mỗi story",
+ "Happy path fully clickable": "Luồng chính bấm được toàn bộ",
+ "Happy-path only": "Chỉ luồng chính",
+ "Hash → progress log": "Hash → nhật ký tiến độ",
+ "Human layer first:": "Lớp con người trước:",
+ "Human-readable test cases": "Test case dễ đọc cho người",
+ "IDs it illustrates.": "mà nó minh họa.",
+ "IDs it illustrates: Run (": "mà nó minh họa: Run (",
+ "IDs it illustrates: Run (AC-001), Diffs list (AC-001), Empty (AC-002), Access denied (AC-003), Sync-error banner (AC-004).": "mà nó minh họa: Run (AC-001), Danh sách chênh lệch (AC-001), Trống (AC-002), Từ chối truy cập (AC-003), Banner lỗi đồng bộ (AC-004).",
+ "INIT-001 → FEAT-001 → US-001 → AC-001 → Playwright TC → app/… code": "INIT-001 → FEAT-001 → US-001 → AC-001 → Playwright TC → code app/…",
+ "INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js": "INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js",
+ "Idea / ask": "Ý tưởng / yêu cầu",
+ "If you can write…": "Nếu bạn viết được…",
+ "Implement minimal code to green (Phase 4)": "Triển khai code tối thiểu để green (Giai đoạn 4)",
+ "Implementation from a settled spec/plan": "Triển khai từ đặc tả/kế hoạch đã chốt",
+ "In": "Vào",
+ "In this workflow": "Trong workflow này",
+ "Initiative or feature packet": "Hồ sơ initiative hoặc feature",
+ "Initiative · feature brief · ACs · traceability · progress log": "Initiative · brief feature · AC · truy vết · nhật ký tiến độ",
+ "Initiative · feature brief · ACs · traceability · progress log · Gherkin test cases": "Initiative · brief feature · AC · truy vết · nhật ký tiến độ · test Gherkin",
+ "Inputs → Outputs per phase": "Đầu vào → Đầu ra theo giai đoạn",
+ "Instantiated": "Các bản đã điền",
+ "Job": "Công việc",
+ "KPI example: “failed reconciliations / week — target −50% in first month — measured from support tag": "Ví dụ KPI: “số lần đối soát lỗi / tuần — mục tiêu −50% tháng đầu — đo từ thẻ hỗ trợ",
+ "Label mocks; Phase 4 rebuilds to green": "Đánh dấu dữ liệu giả; Giai đoạn 4 xây lại tới green",
+ "Local superpowers — before creative / multi-step work": "Superpowers cục bộ — trước việc sáng tạo / nhiều bước",
+ "Local superpowers — routes to the right process skill, always first": "Superpowers cục bộ — điều hướng tới skill quy trình đúng, luôn đầu tiên",
+ "Main session keeps plan + synthesis. Subagents return conclusions, not file dumps.": "Phiên chính giữ kế hoạch + tổng hợp. Subagent trả kết luận, không trả dump file.",
+ "Maintain it": "Duy trì",
+ "Mandatory artifacts": "Đầu ra bắt buộc",
+ "Match model power to ambiguity — not task size": "Chọn sức mạnh model theo độ mơ hồ — không theo kích thước việc",
+ "Matrix + progress log": "Ma trận + nhật ký tiến độ",
+ "Mechanical, well-specified, high-volume": "Cơ học, đặc tả rõ, khối lượng lớn",
+ "Merchant": "Merchant (người bán)",
+ "Minimal code passing those tests": "Code tối thiểu để các test đó pass",
+ "Minimal code to green, per slice": "Code tối thiểu để green, theo lát",
+ "Minimal code · green": "Code tối thiểu · green",
+ "Mock data marked as mock": "Dữ liệu giả được đánh dấu là giả",
+ "Mock data ships; tech debt fossilises": "Dữ liệu giả lên production; nợ kỹ thuật đóng băng",
+ "Most AI-assisted building fails the same way: prompt → code → “looks right.” You already know how to prevent that — elicit, specify acceptance criteria, then prove behaviour. This workflow makes those habits executable.": "Hầu hết việc xây dựng bằng AI đều thất bại theo cùng một cách: prompt → code → “trông có vẻ đúng”. Bạn đã biết cách ngăn điều đó — khai thác yêu cầu, đặc tả tiêu chí nghiệm thu, rồi chứng minh hành vi. Workflow này biến các thói quen đó thành hành động cụ thể.",
+ "Multi-task?": "Nhiều việc?",
+ "Navigate with → ← or space. Press": "Điều hướng bằng → ← hoặc phím cách. Nhấn",
+ "Never": "Không bao giờ",
+ "New capability?": "Tính năng mới?",
+ "New product?": "Sản phẩm mới?",
+ "New project?": "Dự án mới?",
+ "Next two slides cover each. Files:": "Hai slide tiếp theo trình bày từng loại. File:",
+ "Next →": "Tiếp →",
+ "No AC without a test": "Không AC nào thiếu test",
+ "No code beyond ACs (scope creep → new FEAT)": "Không code vượt AC (lan phạm vi → FEAT mới)",
+ "No screen without US/AC label": "Không màn hình nào thiếu nhãn US/AC",
+ "No test without an AC": "Không test nào thiếu AC",
+ "No vague words: “fast”, “easy” → measurable": "Không dùng từ mơ hồ: “nhanh”, “dễ” → đo được",
+ "Nothing beyond ACs: extra scope goes to a new FEAT": "Không vượt AC: phạm vi thừa chuyển thành FEAT mới",
+ "Official UI craft; throwaway-prototype discipline": "Kỹ năng UI chính thức; kỷ luật prototype dùng-xong-bỏ",
+ "One": "Một",
+ "One behaviour per test; edge/error ACs get their own tests": "Một hành vi mỗi test; AC biên/lỗi có test riêng",
+ "One commit per phase gate": "Một commit tại mỗi cổng giai đoạn",
+ "One commit per phase gate; hashes in progress log": "Một commit tại mỗi cổng giai đoạn; hash trong nhật ký tiến độ",
+ "One commit per phase; hashes recorded; tree clean at gates": "Một commit mỗi giai đoạn; ghi hash; cây sạch tại cổng",
+ "One concern per commit; refactor separate, only while green": "Một mối quan tâm mỗi commit; refactor riêng, chỉ khi green",
+ "One worked example throughout: FEAT-001 payout reconciliation": "Một ví dụ mẫu xuyên suốt: FEAT-001 đối soát khoản chi",
+ "One worked example, end to end:": "Một ví dụ mẫu duy nhất, từ đầu đến cuối:",
+ "Open questions answered — or parked as stated assumptions": "Câu hỏi mở đã trả lời — hoặc tạm để dưới dạng giả định đã tuyên bố",
+ "Open the file directly — no server, no build": "Mở file trực tiếp — không server, không build",
+ "Open this deck; skim": "Mở bộ slide này; lướt qua",
+ "Ops lead": "Trưởng vận hành",
+ "Opus / Sonnet / Haiku — spend where it decides": "Opus / Sonnet / Haiku — chi tiêu nơi cần quyết định",
+ "Opus for everything": "Opus cho mọi việc",
+ "Opus — better": "Opus — mạnh hơn",
+ "Opus: ambiguity & trade-offs": "Opus: điểm mơ hồ & đánh đổi",
+ "Opus: ambiguity calls": "Opus: quyết định điểm mơ hồ",
+ "Opus: architecture / API shape + final review": "Opus: kiến trúc / hình dạng API + duyệt cuối",
+ "Opus: coverage review vs ACs": "Opus: duyệt độ phủ so với AC",
+ "Opus: gap review": "Opus: duyệt khoảng thiếu",
+ "Opus: phase-gate decisions": "Opus: quyết định ở cổng duyệt",
+ "Opus: vision, scope & KPI trade-offs": "Opus: đánh đổi tầm nhìn, phạm vi & KPI",
+ "Orphan checks (block Done)": "Kiểm tra mồ côi (chặn Done)",
+ "Out": "Ra",
+ "Out: .feature (reviewed) + red specs in tests/e2e/": "Đầu ra: .feature (đã duyệt) + spec red tại tests/e2e/",
+ "Out: FEAT-###-* folder": "Đầu ra: thư mục FEAT-###-*",
+ "Out: INIT-###.md": "Đầu ra: INIT-###.md",
+ "Out: clean tree per gate": "Đầu ra: cây sạch tại mỗi cổng",
+ "Out: executable app/": "Đầu ra: app/ chạy được",
+ "Out: prototypes/ui/<feature>/": "Đầu ra: prototypes/ui/<feature>/",
+ "Out: prototypes/ui/reconcile/": "Đầu ra: prototypes/ui/reconcile/",
+ "Out: red specs in tests/e2e/": "Đầu ra: spec (red) tại tests/e2e/",
+ "Out: stories + ACs in FEAT folder": "Đầu ra: story + AC trong thư mục FEAT",
+ "Packet": "Hồ sơ",
+ "Packet contents": "Nội dung gói",
+ "Pages from prototype + API route(s) the ACs need": "Trang từ prototype + API route mà AC cần",
+ "Parallelise independent checks (coverage ∥ doc consistency)": "Song song các kiểm tra độc lập (độ phủ ∥ nhất quán tài liệu)",
+ "Path": "Đường dẫn",
+ "Per-AC Playwright tests; seen red → green": "Test Playwright theo AC; đã thấy red → green",
+ "Per-phase commits (": "Commit theo giai đoạn (",
+ "Persistence stub → real DB only as ACs demand": "Stub lưu trữ → DB thật chỉ khi AC yêu cầu",
+ "Personas": "Persona",
+ "Phase": "Giai đoạn",
+ "Phase 0": "Giai đoạn 0",
+ "Phase 0 · Once per product": "Giai đoạn 0 · Một lần mỗi sản phẩm",
+ "Phase 0 · Per feature — the iteration packet": "Giai đoạn 0 · Mỗi feature — gói lặp",
+ "Phase 0a · Product initiative template": "Giai đoạn 0a · Template initiative sản phẩm",
+ "Phase 0b · Feature request template": "Giai đoạn 0b · Template feature request",
+ "Phase 0–1 gate; five artifacts rule": "Cổng Giai đoạn 0–1; quy tắc năm đầu ra",
+ "Phase 1": "Giai đoạn 1",
+ "Phase 1 trade-offs · Phase 3 coverage review · Phase 4 API shape + final review": "Đánh đổi Giai đoạn 1 · duyệt độ phủ Giai đoạn 3 · hình dạng API Giai đoạn 4 + duyệt cuối",
+ "Phase 1 · BA docs": "Giai đoạn 1 · Tài liệu BA",
+ "Phase 2": "Giai đoạn 2",
+ "Phase 2 prototypes · Phase 3 specs (written first)": "Prototype Giai đoạn 2 · Spec Giai đoạn 3 (viết trước)",
+ "Phase 2 · UI prototype": "Giai đoạn 2 · Prototype UI",
+ "Phase 3": "Giai đoạn 3",
+ "Phase 3 red-first, AC-titled tests": "Giai đoạn 3 test-trước, test gắn AC",
+ "Phase 3 · Playwright TDD": "Giai đoạn 3 · Playwright TDD",
+ "Phase 3 · UI-driven TDD · Playwright MCP": "Giai đoạn 3 · TDD theo UI · Playwright MCP",
+ "Phase 4": "Giai đoạn 4",
+ "Phase 4 · Full-stack prototype": "Giai đoạn 4 · Prototype full-stack",
+ "Phase 4 · Full-stack prototype · Next.js worked example": "Giai đoạn 4 · Prototype full-stack · Ví dụ mẫu Next.js",
+ "Phase 5": "Giai đoạn 5",
+ "Phase reached · decisions · next step · evidence": "Giai đoạn đạt được · quyết định · bước tiếp · bằng chứng",
+ "Phases 2–4 build: prototype, tests, code": "Xây dựng Giai đoạn 2–4: prototype, test, code",
+ "Playwright authoring & browser-QA candidates": "Ứng viên viết Playwright & QA trên trình duyệt",
+ "Playwright rules": "Quy tắc Playwright",
+ "Playwright selectors target roles/labels — the prototype": "Selector của Playwright nhắm vào role/label — prototype",
+ "Playwright specs from ACs; run red (Phase 3)": "Spec Playwright từ AC; chạy red (Giai đoạn 3)",
+ "Playwright test": "Test Playwright",
+ "Playwright tests": "Test Playwright",
+ "Presenting": "Trình bày",
+ "Print stylesheet: one slide per page": "CSS in: mỗi slide một trang",
+ "Produce": "Sản phẩm đầu ra",
+ "Product initiative": "Initiative sản phẩm",
+ "Progress": "Tiến độ",
+ "Progress-log drafts · traceability upkeep · suite-run summaries": "Soạn nhật ký tiến độ · duy trì truy vết · tóm tắt chạy suite",
+ "Prompt → code, no docs": "Prompt → code, không tài liệu",
+ "Prototype becomes product": "Prototype thành sản phẩm",
+ "Prototype for": "Prototype cho",
+ "Prototype in": "Prototype tại",
+ "Prototype screens": "Màn hình prototype",
+ "Prototype ≠ product:": "Prototype ≠ sản phẩm:",
+ "Quality bar (your QA nose applies)": "Chuẩn chất lượng (dùng trực giác QA của bạn)",
+ "Real labels & copy from ACs": "Nhãn & nội dung thật từ AC",
+ "Reconcile daily payouts in < 15 min": "Đối soát khoản chi hàng ngày trong < 15 phút",
+ "Record reviewer sign-off in brief": "Ghi xác nhận của người duyệt vào brief",
+ "Red Playwright specs": "Spec Playwright (red)",
+ "Red commit before any code commit: history proves TDD": "Commit red trước mọi commit code: lịch sử chứng minh TDD",
+ "Red tests": "Test (red)",
+ "Red→green→refactor discipline": "Kỷ luật red→green→refactor",
+ "Refactor only while suite green": "Chỉ refactor khi suite green",
+ "Refactor while green only": "Chỉ refactor khi đang green",
+ "Repo map & where to go deeper": "Bản đồ repo & tìm hiểu sâu hơn",
+ "Revert, don't rewrite": "Hoàn tác, không viết lại",
+ "Revertability · progress ledger · every phase": "Hoàn tác được · sổ tiến độ · mọi giai đoạn",
+ "Review Focus habit:": "Thói quen Review Focus:",
+ "Review gates between phases": "Các cổng duyệt giữa các giai đoạn",
+ "Reviewer can restate the feature from docs alone": "Người duyệt có thể mô tả lại feature chỉ từ tài liệu",
+ "Reviewer gets code + criteria,": "Người duyệt nhận code + tiêu chí,",
+ "Risks & anti-patterns": "Rủi ro & phản-pattern",
+ "Roadmap": "Lộ trình",
+ "Role/label/text selectors (Playwright rule 2)": "Selector role/label/text (quy tắc Playwright 2)",
+ "Rule of the repo:": "Quy tắc của repo:",
+ "Rules": "Quy tắc",
+ "Run against prototype/app — confirm": "Chạy với prototype/app — xác nhận",
+ "Runs suites and reports evidence": "Chạy bộ test và báo cáo bằng chứng",
+ "Scope / non-goals": "Phạm vi / ngoài phạm vi",
+ "Scope: what is": "Phạm vi: điều gì nằm",
+ "Sections": "Các mục",
+ "See why a payout differs from sales": "Hiểu vì sao khoản chi lệch với doanh số",
+ "Select by role/label/text — what users see": "Chọn theo role/label/text — thứ người dùng thấy",
+ "Selector-coupled tests": "Test dính selector",
+ "Set up (once)": "Thiết lập (một lần)",
+ "Seven artifacts, every iteration": "Bảy đầu ra, mỗi vòng lặp",
+ "Six artifacts, every iteration": "Sáu đầu ra, mỗi vòng lặp",
+ "Skill discovery": "Khám phá skill",
+ "Skill usage — named per phase, not decoration": "Dùng skill — nêu theo giai đoạn, không trang trí",
+ "Skill: aj-geddes…@business-analyst (~2.2K installs, optional)": "Skill: aj-geddes…@business-analyst (~2,2K lượt cài, tùy chọn)",
+ "Skill: using-superpowers (always first)": "Skill: using-superpowers (luôn đầu tiên)",
+ "Skills map": "Bản đồ skill",
+ "Skills map (verified via find-skills)": "Bản đồ skill (đã kiểm chứng qua find-skills)",
+ "Skills: anthropics/skills@frontend-design (~1.2M) · mattpocock/skills@prototype": "Skills: anthropics/skills@frontend-design (~1,2M) · mattpocock/skills@prototype",
+ "Skills: test-driven-development (superpowers) · testdino-hq/playwright-skill (~6.2K) · affaan-m/ecc@browser-qa (~13.3K)": "Skills: test-driven-development (superpowers) · testdino-hq/playwright-skill (~6,2K) · affaan-m/ecc@browser-qa (~13,3K)",
+ "Slideshow · BA + Testing first · Works offline": "Slideshow · BA + Testing trước · Dùng offline",
+ "Slow, expensive, same answers": "Chậm, đắt, cùng đáp án",
+ "Smallest code that turns the tests green": "Code nhỏ nhất để test chuyển green",
+ "Sonnet — mid": "Sonnet — trung bình",
+ "Sonnet: author tests": "Sonnet: viết test",
+ "Sonnet: build from spec": "Sonnet: xây dựng theo đặc tả",
+ "Sonnet: drafting": "Sonnet: soạn thảo",
+ "Sonnet: drafting from settled answers": "Sonnet: soạn thảo từ câu trả lời đã chốt",
+ "Sonnet: implement from plan": "Sonnet: triển khai theo kế hoạch",
+ "Spawn rules": "Quy tắc khởi tạo agent",
+ "Stack & data decisions": "Quyết định stack & dữ liệu",
+ "Stack example: Next.js + Playwright": "Ví dụ stack: Next.js + Playwright",
+ "Stack is an example, recorded in the initiative template (§8). Swap Vite+Express or another stack there — loop and artifacts stay identical.": "Stack chỉ là ví dụ, ghi trong template initiative (§8). Đổi sang Vite+Express hay stack khác tại đó — vòng lặp và đầu ra giữ nguyên.",
+ "Start: using-superpowers → brainstorming": "Bắt đầu: using-superpowers → brainstorming",
+ "Status": "Trạng thái",
+ "Step every happy path end-to-end": "Đi hết mọi luồng chính từ đầu đến cuối",
+ "Steps depend on each other (sequential by design)": "Các bước phụ thuộc nhau (tuần tự theo thiết kế)",
+ "Stories · rules · ACs": "Story · rule · AC",
+ "Subagents & model tiers": "Subagent & tầng model",
+ "Symptom": "Triệu chứng",
+ "Template A: base product initiative": "Template A: initiative sản phẩm gốc",
+ "Template packet": "Hồ sơ template",
+ "Templates live in": "Template nằm tại",
+ "Templates:": "Template:",
+ "Test cases": "Test case",
+ "Test title carries its ID:": "Tên test mang ID:",
+ "Tests first · red": "Test trước · red",
+ "Tests first. Watch them fail. Then build.": "Test trước. Xem chúng fail. Rồi mới xây dựng.",
+ "Tests mirror bugs; false confidence": "Test phản chiếu bug; tự tin giả",
+ "Tests written after code": "Test viết sau code",
+ "The BA → QA spine": "Xương sống BA → QA",
+ "The agent does": "AI agent sẽ",
+ "The loop at a glance": "Vòng lặp tổng quan",
+ "The plan already carries the decision — just execute": "Kế hoạch đã mang quyết định — cứ thực thi",
+ "The reframe": "Định vị lại",
+ "This deck (single file, offline,": "Bộ slide này (một file, offline,",
+ "Tier": "Tầng",
+ "Tier table — Haiku/Sonnet by default": "Bảng tầng — mặc định Haiku/Sonnet",
+ "Token economics · subagents per phase": "Kinh tế token · subagent theo giai đoạn",
+ "Traceability complete; progress log; report (Phase 5)": "Truy vết hoàn chỉnh; nhật ký tiến độ; báo cáo (Giai đoạn 5)",
+ "Traceability worked example": "Ví dụ truy vết",
+ "Traceability · progress log": "Truy vết · nhật ký tiến độ",
+ "Traceability · report": "Truy vết · báo cáo",
+ "Traceability: every AC earns a test": "Truy vết: mỗi AC phải có test",
+ "Trigger each error/empty state": "Kích hoạt từng trạng thái lỗi/trống",
+ "Two entry templates — pick first": "Hai template khởi đầu — chọn trước",
+ "UI prototype": "Prototype UI",
+ "US-001 · AC-001…004": "US-001 · AC-001…004",
+ "Uncommitted phase work": "Việc giai đoạn chưa commit",
+ "Undo =": "Hoàn tác =",
+ "Undo one phase:": "Hoàn tác một giai đoạn:",
+ "Updated to match reality; gates checked": "Cập nhật khớp thực tế; đã kiểm cổng duyệt",
+ "Use Playwright MCP to explore in-browser; commit the": "Dùng Playwright MCP để khám phá trên trình duyệt; commit file",
+ "Use for": "Dùng cho",
+ "User stories": "User story",
+ "Verify": "Kiểm chứng",
+ "Verify installs/source on": "Kiểm tra lượt cài/nguồn tại",
+ "Vibe Coding Workflow": "Quy trình Vibe Coding",
+ "Vision & why now": "Tầm nhìn & vì sao bây giờ",
+ "Walk it (gate)": "Đi qua prototype (cổng duyệt)",
+ "Walked vs ACs; screens labelled US/AC": "Đã đi qua so với AC; màn hình gắn nhãn US/AC",
+ "What": "Ý nghĩa",
+ "Where": "Ở đâu",
+ "Why / source": "Vì sao / nguồn",
+ "Why BA + QA is the advantage": "Vì sao BA + QA là lợi thế",
+ "Why before tests?": "Vì sao trước test?",
+ "Workflow counter": "Cách workflow chặn",
+ "Write": "Viết",
+ "Write specs from ACs in": "Viết spec từ AC tại",
+ "Writes the test code & implementation": "Viết code test & code triển khai",
+ "You keep control of": "Bạn giữ quyền kiểm soát",
+ "Your BA & testing instincts are the pipeline": "Bản năng BA & kiểm thử của bạn chính là hệ thống",
+ "Your first feature": "Feature đầu tiên của bạn",
+ "Your first feature: checklist": "Feature đầu tiên của bạn: checklist",
+ "a Playwright test": "một test Playwright",
+ "and": "và",
+ "and repeat them in the chat report.": "và lặp lại trong báo cáo chat.",
+ "api/reconcile/run": "api/reconcile/run",
+ "api/reconcile/sync": "api/reconcile/sync",
+ "app/reconcile/page.tsx # from prototypes/ui/reconcile/ app/api/reconcile/run/route.ts # AC-001 diffs · AC-003 permission → error shape app/api/reconcile/sync/route.ts # AC-004 sync failure → banner + Retry tests/e2e/reconcile.spec.ts # AC-001..AC-004 — the gate npm run test:e2e # green = Phase 4 done": "app/reconcile/page.tsx # từ prototypes/ui/reconcile/ app/api/reconcile/run/route.ts # AC-001 chênh lệch · AC-003 quyền → định dạng lỗi app/api/reconcile/sync/route.ts # AC-004 lỗi đồng bộ → banner + Retry tests/e2e/reconcile.spec.ts # AC-001..AC-004 — cổng npm run test:e2e # green = xong Giai đoạn 4",
+ "author’s conclusion": "kết luận của người viết",
+ "before": "trước khi",
+ "before adopting. Prefer 1K+ installs, official sources.": "trước khi áp dụng. Ưu tiên 1K+ lượt cài, nguồn chính thức.",
+ "brief, ACs": "brief, AC",
+ "clean for the phase's files before moving on": "sạch cho file của giai đoạn trước khi đi tiếp",
+ "code without BA docs and tests is a workflow failure — even if the demo appears to work.": "code không có tài liệu BA và test là thất bại quy trình — dù demo trông có vẻ chạy được.",
+ "commit per phase; hashes in log": "commit mỗi giai đoạn; hash trong nhật ký",
+ "committed": "được commit",
+ "cp -R scaffold/. …": "cp -R scaffold/. …",
+ "created here — first feature only": "tạo tại đây — chỉ feature đầu tiên",
+ "deep-links Phase 3 for sharing": "link sâu tới Giai đoạn 3 để chia sẻ",
+ "design ·": "thiết kế ·",
+ "docs/ba/templates/test-cases-gherkin-template.md": "docs/ba/templates/test-cases-gherkin-template.md",
+ "every feature, no skipping": "mọi feature, không bỏ qua",
+ "feat(FEAT-001): phase 0 - template": "feat(FEAT-001): phase 0 - template",
+ "feat(FEAT-001): phase 1 - BA docs (US/AC)": "feat(FEAT-001): phase 1 - BA docs (US/AC)",
+ "feat(FEAT-001): phase 2 - UI prototype": "feat(FEAT-001): phase 2 - UI prototype",
+ "feat(FEAT-001): phase 3 - Playwright TDD (red)": "feat(FEAT-001): phase 3 - Playwright TDD (red)",
+ "feat(FEAT-001): phase 4 - run slice": "feat(FEAT-001): phase 4 - run slice",
+ "feat(FEAT-001): phase 5 - verify + progress": "feat(FEAT-001): phase 5 - verify + progress",
+ "feat(FEAT-001): phase N": "feat(FEAT-001): phase N",
+ "feat/FEAT-001-reconcile": ") khuyến nghị; làm một mình có thể dùng",
+ "feature template": "feature",
+ "first — then open this deck; skim": "trước — rồi mở bộ slide này; lướt qua",
+ "for each feature, list the five inputs/failures the spec is silent on (empty, huge, duplicate, forbidden, offline…) and pin each with an AC + test before building.": "cho mỗi feature, liệt kê năm đầu vào/thất bại mà đặc tả đang im lặng (trống, khổng lồ, trùng, bị cấm, offline…) và ghim mỗi thứ bằng một AC + test trước khi xây dựng.",
+ "for slide 1. Links like": "để về slide 1. Link như",
+ "git add docs/ba/features/FEAT-001-reconcile tests/e2e/reconcile.spec.ts git commit -m \"feat(FEAT-001): phase 3 - Playwright TDD (red)\" # then Phase 4 code git revert <phase-3-hash> # undo exactly one phase": "git add docs/ba/features/FEAT-001-reconcile tests/e2e/reconcile.spec.ts git commit -m \"feat(FEAT-001): phase 3 - Playwright TDD (red)\" # rồi mới code Giai đoạn 4 git revert <phase-3-hash> # hoàn tác đúng một giai đoạn",
+ "git log": "git log",
+ "git status": "git status",
+ "has ACs incl. edge/error": "đều có AC gồm biên/lỗi",
+ "in": "tại",
+ "in the FEAT folder, from": "trong thư mục FEAT, từ",
+ "incl. edge/error (Phase 1)": "gồm biên/lỗi (Giai đoạn 1)",
+ "is": "là",
+ "is the progress ledger": "là sổ tiến độ",
+ "jump straight to a phase.": "nhảy thẳng tới một giai đoạn.",
+ "links)": "link)",
+ "list": "danh sách",
+ "main": "main",
+ "minimal → green (Phase 4)": "tối thiểu → green (Giai đoạn 4)",
+ "no real data, no auth, no persistence yet. If it needs a backend to be reviewable, the AC is underspecified — go back to Phase 1.": "chưa có dữ liệu thật, chưa có đăng nhập, chưa lưu trữ. Nếu cần backend mới duyệt được, AC đang thiếu đặc tả — quay lại Giai đoạn 1.",
+ "not": "không phải",
+ "one phase, no history rewrite. See the Git slide (#slide-16).": "một giai đoạn, không viết lại lịch sử. Xem slide Git (#slide-16).",
+ "or": "hoặc",
+ "out": "ngoài phạm vi",
+ "packets": "các gói",
+ "progress · docs · prototype · Gherkin tests · code · git · verify": "tiến độ · tài liệu · prototype · test Gherkin · code · git · kiểm chứng",
+ "progress · docs · prototype · tests · code": "tiến độ · tài liệu · prototype · test · code",
+ "progress · docs · prototype · tests · code · git commits": "tiến độ · tài liệu · prototype · test · code · commit git",
+ "prototypes/ui/reconcile/": "prototypes/ui/reconcile/",
+ "recorded": "đã ghi",
+ "red for the right reason": "red vì đúng lý do",
+ "reset --hard": "reset --hard",
+ "scaffold/": "scaffold/",
+ "sweeps · fork/general for builds": "quét codebase · fork/general để xây dựng",
+ "template (once per product).": "template (một lần cho mỗi sản phẩm).",
+ "template (per feature, the iteration packet).": "template (mỗi feature, gói lặp).",
+ "test('AC-003: user without permission sees access denied', async ({ page }) => { await page.goto('/reconcile'); await expect(page.getByRole('alert')) .toContainText('access denied'); // fails today (red) — Phase 4 makes it pass });": "test('AC-003: người dùng không có quyền thấy từ chối truy cập', async ({ page }) => { await page.goto('/reconcile'); await expect(page.getByRole('alert')).toContainText('từ chối truy cập'); // hôm nay fail (red) — Giai đoạn 4 làm nó pass });",
+ "test-cases.feature": "test-cases.feature",
+ "tests/e2e/<feature>.spec.ts": "tests/e2e/<feature>.spec.ts",
+ "tests/e2e/reconcile.feature.template": "tests/e2e/reconcile.feature.template",
+ "tests/e2e/reconcile.spec.ts": "tests/e2e/reconcile.spec.ts",
+ "the contract for what users see. Testing against it locks the UI vocabulary early.": "hợp đồng cho những gì người dùng thấy. Kiểm thử trên đó khóa từ vựng UI từ sớm.",
+ "the disciplined way": "theo kỷ luật bài bản",
+ "the next phase starts. Tests (red) land in git before code (green) — history itself proves TDD.": "giai đoạn tiếp theo bắt đầu. Test (red) vào git trước code (green) — chính lịch sử chứng minh TDD.",
+ "the next phase — never one big-bang at the end": "giai đoạn tiếp theo — không bao giờ gom một cục ở cuối",
+ "types:": "loại:",
+ "with rationale": "kèm lý do",
+ "your progress report.": "báo cáo tiến độ của bạn.",
+ "· Plan:": "· Kế hoạch:",
+ "— Given/When/Then, observable in UI": "— Given/When/Then, quan sát được trên UI",
+ "— epic-level": "— cấp epic",
+ "— explicit out-list": "— danh sách loại trừ rõ ràng",
+ "— five files: initiative, feature brief, ACs, traceability, progress log.": "— năm file: initiative, brief feature, AC, truy vết, nhật ký tiến độ.",
+ "— history preserved, safe on shared branches.": "— giữ nguyên lịch sử, an toàn trên nhánh dùng chung.",
+ "— metric + target + measured-by": "— chỉ số + mục tiêu + cách đo",
+ "— never just claim “it works.”": "— đừng chỉ nói “chạy được rồi.”",
+ "— one entry per iteration (see artifacts slide)": "— một mục mỗi vòng lặp (xem slide đầu ra)",
+ "— per-phase commits still apply. Full rules:": "— commit theo giai đoạn vẫn áp dụng. Quy tắc đầy đủ:",
+ "— problem, for whom (no solution yet)": "— vấn đề, cho ai (chưa nói giải pháp)",
+ "— problem, outcome, scope / non-goals, assumptions": "— vấn đề, kết quả, phạm vi / ngoài phạm vi, giả định",
+ "— reviewers cover-check the": "— người duyệt kiểm độ phủ qua",
+ "— static HTML or page stubs with mock data. Every screen labelled with the": "— HTML tĩnh hoặc khung trang với dữ liệu giả. Mỗi màn hình gắn nhãn",
+ "— who, jobs-to-be-done, pains": "— là ai, việc cần làm, nỗi đau",
+ "“Done” — via traceability, not vibes": "“Xong” — nhờ truy vết, không phải cảm tính",
+ "← Prev": "← Trước",
+ "↑ Review layer (plain language). Executable layer generated from it ↓": "↑ Lớp duyệt (ngôn ngữ thường). Lớp thực thi sinh từ đó ↓",
+ "→ you can spec": "→ bạn có thể đặc tả",
+ "→ you can write": "→ bạn có thể viết",
+ "☐ recorded": "☐ đã ghi",
+ "☑ verified": "☑ đã kiểm chứng"
+};
+var I18N_EN = {}; /* per-node stored English originals, keyed by node id */
+var i18nNodes = [];
+function i18nIsCodeParent(el){
+  var n=el;
+  while(n && n.nodeType===1){
+    if(n.tagName==='PRE'||n.tagName==='CODE'||n.tagName==='SCRIPT'||n.tagName==='STYLE') return true;
+    n=n.parentElement;
+  }
+  return false;
+}
+function i18nCollect(){
+  var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var parent=node.parentElement;
+    if(!parent || i18nIsCodeParent(parent)) return;
+    if(parent.closest && parent.closest('#theme-toggle')) return;
+    var raw=node.nodeValue;
+    var trimmed=raw.trim();
+    if(!trimmed) return;
+    if(/^[0-9\s#\-–—·\/.+:()[\]{}<>|_=@%*~^]+$/.test(trimmed)) return;
+    node._i18nId = i18nNodes.length;
+    node._i18nRaw = raw;
+    node._i18nKey = trimmed;
+    I18N_EN[node._i18nId] = raw;
+    i18nNodes.push(node);
+  });
+}
+function i18nApply(lang){
+  i18nNodes.forEach(function(node){
+    var raw = node._i18nRaw;
+    var key = node._i18nKey;
+    var text = (lang==='vi' && key in I18N_VI) ? I18N_VI[key] : key;
+    var lead = raw.slice(0, raw.indexOf(key));
+    var trail = raw.slice(raw.indexOf(key)+key.length);
+    node.nodeValue = lead + text + trail;
+  });
+  document.documentElement.lang = lang;
+  var enBtn=document.getElementById('lang-en'), viBtn=document.getElementById('lang-vi');
+  if(enBtn) enBtn.setAttribute('aria-pressed', lang==='en'?'true':'false');
+  if(viBtn) viBtn.setAttribute('aria-pressed', lang==='vi'?'true':'false');
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  if(prev) prev.textContent = (lang==='vi' ? '← Trước' : '← Prev');
+  if(next) next.textContent = (lang==='vi' ? 'Tiếp →' : 'Next →');
+  var grand=document.querySelector('.langtoggle');
+  if(grand) grand.setAttribute('aria-label', lang==='vi' ? 'Ngôn ngữ' : 'Language');
+  var nav=document.querySelector('.nav');
+  if(nav) nav.setAttribute('aria-label', lang==='vi' ? 'Điều hướng slide' : 'Slide navigation');
+  document.title = (lang==='vi' ? 'Quy trình Vibe Coding' : 'Vibe Coding Workflow');
+  if(typeof themeApply==='function'){ themeApply(currentTheme, lang); }
+  if(typeof render==='function'){ render(idx,false); }
+}
+function i18nDetect(){
+  /* Presentation file: default English on every reload. ?lang=vi|en overrides.
+     Toggle state is in-memory (per-node stored originals) — no storage needed. */
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='vi'||q==='en') return q;
+  }catch(e){}
+  return 'en';
+}
+
+  i18nCollect();
+  i18nApply(i18nDetect());
+  themeApply(themeDetect(), document.documentElement.lang||'en');
+  var _theme=document.getElementById('theme-toggle');
+  if(_theme) _theme.addEventListener('click', themeToggle);
+var currentTheme = 'light';
+function themeDetect(){
+  /* Presentation file: follow OS on load (in-memory after). ?theme=dark|light overrides. */
+  try{
+    var q=new URLSearchParams(location.search).get('theme');
+    if(q==='dark'||q==='light') return q;
+  }catch(e){}
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  }catch(e){}
+  return 'light';
+}
+function themeApply(theme, lang){
+  currentTheme = (theme==='dark') ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  var btn=document.getElementById('theme-toggle');
+  if(btn){
+    btn.setAttribute('aria-pressed', currentTheme==='dark' ? 'true' : 'false');
+    btn.setAttribute('aria-label', lang==='vi' ? 'Bật/tắt chế độ tối' : 'Toggle dark mode');
+    btn.textContent = (lang==='vi')
+      ? (currentTheme==='dark' ? '☀️ Sáng' : '🌙 Tối')
+      : (currentTheme==='dark' ? '☀️ Light' : '🌙 Dark');
+  }
+}
+function themeToggle(){
+  themeApply(currentTheme==='dark' ? 'light' : 'dark', document.documentElement.lang||'en');
+}
+
+  var _en=document.getElementById('lang-en'), _vi=document.getElementById('lang-vi');
+  if(_en) _en.addEventListener('click', function(){ i18nApply('en'); });
+  if(_vi) _vi.addEventListener('click', function(){ i18nApply('vi'); });
+})();
+</script>
+</body>
+</html>
