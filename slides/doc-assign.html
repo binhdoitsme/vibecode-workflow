@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assign Docs to AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: editorial slide deck — paper/slate grounds, amber accent, phase chips encode process order */
+:root{
+  --bg:#f7f5f0; --bg2:#fffdf8; --fg:#1c2430; --muted:#5b6575; --line:#d8d2c4;
+  --accent:#b45309; --accent2:#0f766e; --accent-bg:#fef3c7; --chip:#eef2f7;
+  --card:#ffffff; --code-bg:#1c2430; --code-fg:#e8eef6; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --bg2:#171d27; --fg:#e8eef6; --muted:#9aa7b8; --line:#2b3546;
+    --accent:#f59e0b; --accent2:#2dd4bf; --accent-bg:#3a2c10; --chip:#1e2735;
+    --card:#1a2230; --code-bg:#0b0f16; --code-fg:#e8eef6; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --bg2:#171d27; --fg:#e8eef6; --muted:#9aa7b8; --line:#2b3546;
+  --accent:#f59e0b; --accent2:#2dd4bf; --accent-bg:#3a2c10; --chip:#1e2735;
+  --card:#1a2230; --code-bg:#0b0f16; --code-fg:#e8eef6; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family: Inter, ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:17px; line-height:1.55;
+  padding-left:max(12px, env(safe-area-inset-left,0px));
+  padding-right:max(12px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:"Space Grotesk", Inter, ui-sans-system, sans-serif; line-height:1.15; text-wrap:balance; margin:0 0 .4em}
+h1{font-size:clamp(2rem,6vw,3.6rem)}
+h2{font-size:clamp(1.5rem,4vw,2.3rem)}
+h3{font-size:1.05rem; letter-spacing:.02em}
+p{margin:.4em 0 .8em; max-width:84ch}
+a{color:var(--accent2)}
+code,.mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.92em}
+code{background:var(--chip); padding:.08em .35em; border-radius:6px}
+pre{background:var(--code-bg); color:var(--code-fg); padding:1rem 1.1rem; border-radius:12px; overflow-x:auto; font-size:.88rem; line-height:1.5}
+pre code{background:transparent; padding:0}
+.eyebrow{text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; color:var(--accent); margin:0 0 .6rem}
+.lede{font-size:1.15rem; color:var(--muted); max-width:78ch}
+.slide{
+  display:none; width:100%; max-width:1760px; margin:0 auto;
+  padding:14px 0 calc(96px + env(safe-area-inset-bottom,0px));
+}
+.slide.active{display:block}
+.slide-inner{
+  background:var(--bg2); border:1px solid var(--line); border-radius:20px;
+  padding:clamp(1.4rem,3vw,3rem);
+  box-shadow:0 12px 32px rgba(20,25,35,.08);
+  min-height:calc(100vh - 132px - env(safe-area-inset-bottom,0px));
+  display:flex; flex-direction:column; justify-content:center;
+}
+.grid{display:grid; gap:1rem}
+.grid2{grid-template-columns:1fr 1fr}
+.grid3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem; min-width:0}
+.card h3{margin-bottom:.35rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+ul,ol{margin:.3em 0 .8em; padding-left:1.3em} li{margin:.25em 0}
+.chips{display:flex; flex-wrap:wrap; gap:.45rem; margin:.7rem 0}
+.chip{display:inline-flex; align-items:center; gap:.35rem; background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:.28rem .7rem; font-size:.82rem; font-weight:600}
+.chip.skill{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+.chip.model-opus{border-color:var(--bad); color:var(--bad)}
+.chip.model-sonnet{border-color:var(--accent2); color:var(--accent2)}
+.chip.model-haiku{border-color:var(--muted); color:var(--muted)}
+.chip.out{font-weight:700}
+.chip.git{background:var(--code-bg);color:var(--code-fg);border-color:var(--code-bg)}
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:.8rem 0}
+table{border-collapse:collapse; width:100%; min-width:560px; font-size:.92rem}
+th,td{padding:.6rem .75rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--chip); font-size:.8rem; text-transform:uppercase; letter-spacing:.06em}
+.flow{display:flex; flex-wrap:wrap; gap:.5rem; align-items:stretch; margin:1rem 0}
+.flow-step{flex:1 1 140px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem; text-align:center; min-width:0}
+.flow-step b{display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent)}
+.flow-step span{font-weight:700}
+.arrow{align-self:center; color:var(--muted); font-weight:700}
+.callout{border-left:4px solid var(--accent); background:var(--accent-bg); padding:.9rem 1.1rem; border-radius:0 12px 12px 0; margin:1rem 0}
+.callout strong{color:var(--accent)}
+.kpi{display:flex; gap:1rem; flex-wrap:wrap}
+.kpi div{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem; flex:1 1 180px; min-width:0}
+.kpi b{font-size:1.5rem; display:block; font-variant-numeric:tabular-nums}
+/* Nav */
+.nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:20;
+  background:var(--bg2); border-top:1px solid var(--line);
+  padding:.7rem max(16px, env(safe-area-inset-right,0px)) calc(.7rem + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+  display:flex; align-items:center; gap:.8rem; justify-content:space-between;
+}
+.nav .counter{font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap}
+.nav .title{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.9rem; min-width:0}
+.btn{appearance:none; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:999px; padding:.55rem 1.1rem; font-weight:700; cursor:pointer; font-size:.95rem}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn:focus-visible, a:focus-visible{outline:3px solid var(--accent2); outline-offset:2px}
+.progress{position:fixed; top:0; left:0; height:4px; background:var(--accent); z-index:30; transition:width .25s ease}
+[hidden]{display:none!important}
+.tier-opus{color:var(--bad); font-weight:800} .tier-sonnet{color:var(--accent2); font-weight:800} .tier-haiku{color:var(--muted); font-weight:800}
+.check{list-style:none; padding-left:0} .check li::before{content:"☐  "; font-weight:700; color:var(--accent)}
+.done li::before{content:"☑  "; color:var(--good)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.langtoggle{display:flex; gap:.35rem; align-items:center}
+.langbtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:.45rem .85rem;font-weight:700;cursor:pointer;font-size:.85rem}
+.langbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.langbtn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.themebtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:.45rem .85rem;font-weight:700;cursor:pointer;font-size:.85rem;white-space:nowrap}
+.themebtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.themebtn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+body,.slide-inner,.card,.nav,.btn,.langbtn,.chip,th{background-color:var(--bg2)}
+body{background-color:var(--bg)}
+@media (max-width:560px){.nav .title{display:none}.btn{padding:.5rem .65rem}.themebtn{padding:.45rem .6rem}}
+@media print{
+  .nav,.progress{display:none}
+  body{background:#fff; color:#111}
+  .slide{display:block!important; page-break-after:always; padding:1rem 0}
+  .slide-inner{box-shadow:none; min-height:auto}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" style="width:0%"></div>
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Assign Docs to AI" data-title-vi="Giao tài liệu cho AI">
+  <div class="slide-inner">
+    <p class="eyebrow">Companion deck · Short &amp; practical · Works offline</p>
+    <h1>AI writes the docs.<br>You decide.</h1>
+    <p class="lede">Yes — every workflow document can be drafted by AI. Your job is smaller and more valuable: <strong>assign clearly, answer honestly, approve ruthlessly</strong>. This deck gives you a copy-paste assignment for each document type.</p>
+    <div class="chips">
+      <span class="chip skill">Skill: using-superpowers (always first)</span>
+      <span class="chip">Companion to slides/index.html</span>
+      <span class="chip">Contract: CLAUDE.md · Who writes what</span>
+    </div>
+    <div class="kpi">
+      <div><b>6 doc types</b><span class="muted">initiative · feature · ACs · Gherkin · traceability · progress</span></div>
+      <div><b>1 pattern</b><span class="muted">template + your answers + “mark assumptions”</span></div>
+      <div><b>0 invented decisions</b><span class="muted">unknowns become ASSUMPTION, never silent guesses</span></div>
+    </div>
+    <p class="small muted" style="margin-top:1rem">Running example throughout: <code>FEAT-001 payout reconciliation</code> — same feature as the main deck. Navigate with → ← or space.</p>
+  </div>
+</section>
+
+<!-- 2 WHO WRITES WHAT -->
+<section class="slide" data-title="Who writes what" data-title-vi="Ai viết gì">
+  <div class="slide-inner">
+    <p class="eyebrow">The division of labour</p>
+    <h2>AI drafts. Human decides. Nobody approves blind.</h2>
+    <div class="tablewrap"><table><tr><th>Document</th><th>AI drafts</th><th>You own (confirm)</th></tr>
+    <tr><td>Product initiative</td><td>Vision, KPI, persona, scope tables</td><td>Goals, targets, out-of-scope</td></tr>
+    <tr><td>Feature brief + stories</td><td>Brief, US-###, rules</td><td>Problem, outcome, priorities</td></tr>
+    <tr><td>Acceptance criteria</td><td>AC-### incl. edge/error cases</td><td>Behaviour wording — nothing untestable</td></tr>
+    <tr><td>Gherkin test cases</td><td>@TC-### scenarios, UI-visible words</td><td>Coverage vs every AC-###</td></tr>
+    <tr><td>Traceability + progress</td><td>Matrix rows, commit-hash table</td><td>Orphan checks, next step</td></tr></table></div>
+    <div class="callout"><strong>Golden rule:</strong> if the AI invents a decision (KPI target, permission rule, scope), mark it <code>ASSUMPTION:</code> and confirm or strike it. A silent invention becomes a silent bug.</div>
+    <div class="chips"><span class="chip skill">Skills: using-superpowers → brainstorming</span><span class="chip model-opus">Opus: your review gate</span><span class="chip model-sonnet">Sonnet: drafting</span></div>
+  </div>
+</section>
+
+<!-- 3 THE PATTERN -->
+<section class="slide" data-title="The assignment pattern" data-title-vi="Mẫu giao việc">
+  <div class="slide-inner">
+    <p class="eyebrow">Copy-paste · works for every document</p>
+    <h2>The 4-part assignment</h2>
+    <ol>
+      <li><strong>Template</strong> — point at the file: “from <code>docs/ba/templates/…</code>”</li>
+      <li><strong>Target</strong> — which FEAT/INIT, which folder the draft lands in</li>
+      <li><strong>Your answers</strong> — bullet facts only; the AI formats, you don't</li>
+      <li><strong>Guardrails</strong> — <code>ASSUMPTION:</code> for unknowns · keep IDs consistent · short</li>
+    </ol>
+    <pre><code>Draft FEAT-001 feature-brief.md from
+docs/ba/templates/feature-request-template.md into
+docs/ba/features/FEAT-001-reconcile/ using only these answers:
+- Ops reconciles payouts by spreadsheet; mismatches found days late
+- One-click run; diffs show reasons; empty state proves clean day
+- Users: Ops lead (runner), Merchant (observer only)
+Mark every unknown ASSUMPTION: — invent no decisions. Keep US/AC ids.</code></pre>
+    <div class="chips"><span class="chip skill">Skill: writing-plans (before drafting)</span><span class="chip model-sonnet">Sonnet: draft from answers</span><span class="chip model-opus">Opus: challenge assumptions</span></div>
+  </div>
+</section>
+
+<!-- 4 INITIATIVE -->
+<section class="slide" data-title="Assign · Product initiative" data-title-vi="Giao · Initiative sản phẩm">
+  <div class="slide-inner">
+    <p class="eyebrow">Once per product · Phase 0</p>
+    <h2>Assign: product initiative (INIT-###)</h2>
+    <pre><code>Draft INIT-001-product.md from
+docs/ba/templates/product-initiative-template.md using only:
+- Problem: payout mismatches found days late, by spreadsheet
+- Users: Ops lead (reconcile daily &lt; 15 min), Merchant (see why diff)
+- KPI target: failed reconciliations/week −50% in month 1
+  (measured: support tag recon-fail)
+- Out of scope: auto-fix, scheduled runs, merchant self-service
+Mark unknowns ASSUMPTION:. Keep tables short — max 1 line per cell.</code></pre>
+    <div class="grid grid2">
+      <div class="card"><h3>You must confirm</h3><ul class="check"><li>Vision: problem only, no solution smuggled in</li><li>Every KPI has target + measured-by</li><li>Out-of-scope list is explicit</li></ul></div>
+      <div class="card"><h3>Reject if…</h3><ul><li>Targets invented (“−30%” with no basis)</li><li>Personas are departments, not people with jobs</li></ul></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skills: brainstorming · aj-geddes…@business-analyst (optional)</span><span class="chip model-opus">Opus: scope/KPI trade-offs</span><span class="chip out">Out: INIT-###.md → commit phase 0</span></div>
+  </div>
+</section>
+
+<!-- 5 FEATURE + ACs -->
+<section class="slide" data-title="Assign · Feature & ACs" data-title-vi="Giao · Feature & AC">
+  <div class="slide-inner">
+    <p class="eyebrow">Per feature · Phases 0–1</p>
+    <h2>Assign: feature brief, stories &amp; acceptance criteria</h2>
+    <pre><code>Draft FEAT-001 brief + acceptance-criteria.md from
+docs/ba/templates/feature-request-template.md +
+acceptance-criteria-template.md. Story US-001 (Ops lead).
+Write AC-001…004 Given/When/Then; each AC gets edge + error lines.
+AC-003 must cover reconcile:run permission. Nothing untestable.</code></pre>
+    <div class="grid grid2">
+      <div class="card"><h3>Good output looks like</h3><ul><li>AC-001 Given sales synced When Run Then diffs + reasons</li><li>AC-002 empty · AC-003 denied · AC-004 banner+Retry</li><li>Every vague word (“fast”) replaced by a measurable</li></ul></div>
+      <div class="card"><h3>You must confirm</h3><ul class="check"><li>You can restate the feature from docs alone</li><li>Edge/error cases are behaviours, not “handle errors”</li></ul></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skills: brainstorming · writing-plans</span><span class="chip model-opus">Opus: ambiguity calls</span><span class="chip out">Out: FEAT-### folder → commit phase 1</span></div>
+  </div>
+</section>
+
+<!-- 6 GHERKIN -->
+<section class="slide" data-title="Assign · Gherkin test cases" data-title-vi="Giao · Test Gherkin">
+  <div class="slide-inner">
+    <p class="eyebrow">Per feature · Phase 3 · human-readable layer</p>
+    <h2>Assign: Gherkin test cases (@TC-###)</h2>
+    <pre><code>From FEAT-001 acceptance-criteria.md, draft test-cases.feature
+from docs/ba/templates/test-cases-gherkin-template.md.
+One scenario per AC, tagged @TC-001… + @AC-001…. Steps use only
+UI-visible words (buttons, messages). Review: every AC covered?</code></pre>
+    <div class="grid grid3">
+      <div class="card"><h3>Shape</h3><p class="mono small">@TC-003 @AC-003<br>Scenario: …<br>&nbsp;&nbsp;Given … When …<br>&nbsp;&nbsp;Then … And …</p></div>
+      <div class="card"><h3>Approve when</h3><ul class="check"><li>≥1 scenario per AC</li><li>Expected = observable text</li><li>No “works correctly”</li></ul></div>
+      <div class="card"><h3>Then</h3><p>Generate Playwright specs from it (Phase 3 red). You review the <code>.feature</code>, never code alone. Example: <code>tests/e2e/reconcile.feature.template</code></p></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skills: test-driven-development · testdino-hq/playwright-skill (optional)</span><span class="chip model-sonnet">Sonnet: draft scenarios</span><span class="chip model-opus">Opus: coverage review</span></div>
+  </div>
+</section>
+
+<!-- 7 TRACEABILITY + PROGRESS -->
+<section class="slide" data-title="Assign · Traceability & progress" data-title-vi="Giao · Truy vết & tiến độ">
+  <div class="slide-inner">
+    <p class="eyebrow">Per iteration · Phase 5 · mostly mechanical</p>
+    <h2>Assign: traceability &amp; progress log</h2>
+    <pre><code>Update FEAT-001 traceability.md + progress-log.md from the
+templates. Add one matrix row per AC (INIT→FEAT→US→AC→TC→code);
+paste this iteration's phase commit hashes into the log table.
+Flag any AC with no scenario as ORPHAN — invent nothing.</code></pre>
+    <div class="grid grid2">
+      <div class="card"><h3>AI-maintained</h3><ul><li>Matrix rows as ACs/tests land</li><li>Hash table per phase commit</li><li>Chat summary: progress · docs · prototype · tests · code · git</li></ul></div>
+      <div class="card"><h3>You check</h3><ul class="check"><li>Orphan checks all clear (§5 spine)</li><li>Hashes match <code>git log</code></li><li>Next step is one concrete thing</li></ul></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skill: verification-before-completion</span><span class="chip model-haiku">Haiku: upkeep + summaries</span><span class="chip model-opus">Opus: gap review</span><span class="chip out">Out: commit phase 5</span></div>
+  </div>
+</section>
+
+<!-- 8 REVIEW LOOP -->
+<section class="slide" data-title="The review loop" data-title-vi="Vòng duyệt">
+  <div class="slide-inner">
+    <p class="eyebrow">How approval actually works</p>
+    <h2>Draft → challenge → fix → commit</h2>
+    <div class="flow">
+      <div class="flow-step"><b>1 Assign</b><span>Template + answers</span><br><small class="muted">You paste facts</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>2 Draft</b><span>AI writes, short</span><br><small class="muted">ASSUMPTION: marked</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>3 Challenge</b><span>You (or Opus) probe</span><br><small class="muted">“Why this target?”</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>4 Fix</b><span>Strike or confirm</span><br><small class="muted">No silent decisions</small></div><span class="arrow">→</span>
+      <div class="flow-step"><b>5 Commit</b><span>Phase gate</span><br><small class="muted">feat(FEAT-###): phase N</small></div>
+    </div>
+    <div class="grid grid2">
+      <div class="card"><h3>Challenge prompts (steal these)</h3><ul><li>“List every ASSUMPTION you made and why.”</li><li>“Which AC can a tester not observe in the UI? Fix it.”</li><li>“What did you invent? Strike it or justify it.”</li></ul></div>
+      <div class="card"><h3>Anti-patterns</h3><ul><li>Approving a 200-line draft unread</li><li>“Make it comprehensive” (→ bloated, unreviewable)</li><li>Letting AI-dev and AI-review be the same pass</li></ul></div>
+    </div>
+    <div class="chips"><span class="chip skill">Skills: requesting-code-review · verification-before-completion</span><span class="chip model-opus">Opus: independent challenge</span></div>
+  </div>
+</section>
+
+<!-- 9 CLOSE -->
+<section class="slide" data-title="Start assigning" data-title-vi="Bắt đầu giao việc">
+  <div class="slide-inner">
+    <p class="eyebrow">Do this next</p>
+    <h2>Your first assignment, in 3 minutes</h2>
+    <div class="grid grid2">
+      <div class="card"><h3>Checklist</h3><ul class="check"><li>Pick the doc + template path</li><li>Paste 5–10 bullet facts (your answers)</li><li>Add guardrails: ASSUMPTION:, keep IDs, short</li><li>Review: assumptions + orphans, then commit</li></ul></div>
+      <div class="card"><h3>Where things live</h3><ul><li>Templates: <code>docs/ba/templates/</code></li><li>Contract rule: <code>CLAUDE.md</code> “Who writes what”</li><li>Main deck: <code>slides/index.html</code> (#slide-8 TDD)</li><li>Worked example: FEAT-001 packet in <code>scaffold/</code></li></ul></div>
+    </div>
+    <div class="callout"><strong>Remember:</strong> AI typing is cheap; your judgement is the product. Assign short, answer honestly, approve ruthlessly — then commit the phase.</div>
+    <div class="chips"><span class="chip skill">Start: using-superpowers → brainstorming</span><span class="chip git">Git: feat(FEAT-###): phase N - …</span></div>
+  </div>
+</section>
+
+<nav class="nav" data-i18n-aria="nav" aria-label="Slide navigation">
+  <button class="btn" id="prev" type="button">← Prev</button>
+  <div class="langtoggle" role="group" aria-label="Language">
+    <button class="langbtn" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="langbtn" id="lang-vi" type="button" aria-pressed="false">VI</button>
+  </div>
+  <button class="themebtn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">🌙 Dark</button>
+  <div style="min-width:0;flex:1;text-align:center">
+    <div class="counter" id="counter">1 / 9</div>
+    <div class="title" id="navtitle"></div>
+  </div>
+  <button class="btn" id="next" type="button">Next →</button>
+</nav>
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var navtitle = document.getElementById('navtitle');
+  var bar = document.getElementById('progress');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var idx = 0;
+  function parseHash(){
+    var m = location.hash.match(/^#slide-(\d+)$/);
+    if(m){ var n = parseInt(m[1],10); if(n>=1 && n<=slides.length) return n-1; }
+    return 0;
+  }
+  function render(i, push){
+    idx = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===idx); });
+    counter.textContent = (idx+1) + ' / ' + slides.length;
+    var _t=document.documentElement.lang==='vi'&&slides[idx].getAttribute('data-title-vi'); navtitle.textContent = _t||slides[idx].getAttribute('data-title')||'';
+    bar.style.width = ((idx+1)/slides.length*100) + '%';
+    prev.disabled = idx===0; next.disabled = idx===slides.length-1;
+    if(push !== false){
+      var h = '#slide-' + (idx+1);
+      if(location.hash !== h){ history.replaceState(null,'',h); }
+    }
+    window.scrollTo(0,0);
+  }
+  function go(d){ render(idx+d); }
+  prev.addEventListener('click', function(){ go(-1); });
+  next.addEventListener('click', function(){ go(1); });
+  document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(-1); }
+    else if(e.key==='t'||e.key==='T'){ if(typeof themeToggle==='function') themeToggle(); }
+    else if(e.key==='Home'){ render(0); }
+    else if(e.key==='End'){ render(slides.length-1); }
+  });
+  // touch swipe (lightweight)
+  var sx=null;
+  document.addEventListener('touchstart', function(e){ sx=e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(sx===null) return; var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50){ go(dx<0?1:-1); } sx=null;
+  }, {passive:true});
+  window.addEventListener('hashchange', function(){ render(parseHash(), false); });
+  render(parseHash(), false);
+
+/* ===== i18n (EN default / VI) — text nodes translated by English key; code, paths, IDs stay English ===== */
+var I18N_VI = {
+ "(#slide-8 TDD)": "(#slide-8 TDD)",
+ ", never code alone. Example:": ", không đọc code một mình. Ví dụ:",
+ ". This deck gives you a copy-paste assignment for each document type.": ". Bộ slide này đưa bạn mẫu giao việc copy-paste cho từng loại tài liệu.",
+ ".feature": ".feature",
+ "0 invented decisions": "0 quyết định bị bịa ra",
+ "1 Assign": "1 Giao việc",
+ "1 pattern": "1 mẫu giao việc",
+ "2 Draft": "2 Soạn nháp",
+ "3 Challenge": "3 Chất vấn",
+ "4 Fix": "4 Sửa",
+ "5 Commit": "5 Commit",
+ "6 doc types": "6 loại tài liệu",
+ "@TC-### scenarios, UI-visible words": "kịch bản @TC-###, từ nhìn thấy trên UI",
+ "AC-### incl. edge/error cases": "AC-### gồm trường hợp biên/lỗi",
+ "AC-001 Given sales synced When Run Then diffs + reasons": "AC-001 Given doanh số đã đồng bộ When nhấn Run Then chênh lệch + lý do",
+ "AC-002 empty · AC-003 denied · AC-004 banner+Retry": "AC-002 trống · AC-003 bị từ chối · AC-004 banner+Retry",
+ "AI drafts": "AI soạn",
+ "AI drafts. Human decides. Nobody approves blind.": "AI soạn thảo. Người quyết định. Không ai duyệt khi chưa đọc.",
+ "AI typing is cheap; your judgement is the product. Assign short, answer honestly, approve ruthlessly — then commit the phase.": "Việc AI gõ phím thì rẻ; sự phán đoán của bạn mới là sản phẩm. Giao việc ngắn gọn, trả lời thật lòng, duyệt nghiêm khắc — rồi commit giai đoạn.",
+ "AI writes the docs.": "AI viết tài liệu.",
+ "AI writes, short": "AI viết, ngắn gọn",
+ "AI-maintained": "AI duy trì",
+ "ASSUMPTION:": "ASSUMPTION:",
+ "ASSUMPTION: marked": "Đã đánh dấu ASSUMPTION:",
+ "Acceptance criteria": "Tiêu chí nghiệm thu",
+ "Add guardrails: ASSUMPTION:, keep IDs, short": "Thêm rào chắn: ASSUMPTION:, giữ ID, ngắn gọn",
+ "Anti-patterns": "Các anti-pattern",
+ "Approve when": "Duyệt khi",
+ "Approving a 200-line draft unread": "Duyệt bản nháp 200 dòng mà không đọc",
+ "Assign: Gherkin test cases (@TC-###)": "Giao: test case Gherkin (@TC-###)",
+ "Assign: feature brief, stories & acceptance criteria": "Giao: brief feature, story & tiêu chí nghiệm thu",
+ "Assign: product initiative (INIT-###)": "Giao: initiative sản phẩm (INIT-###)",
+ "Assign: traceability & progress log": "Giao: truy vết & nhật ký tiến độ",
+ "Behaviour wording — nothing untestable": "Diễn đạt hành vi — không viết điều không kiểm chứng được",
+ "Brief, US-###, rules": "Brief, US-###, quy tắc",
+ "CLAUDE.md": "CLAUDE.md",
+ "Challenge prompts (steal these)": "Các câu chất vấn (mượn dùng luôn)",
+ "Chat summary: progress · docs · prototype · tests · code · git": "Tóm tắt cho chat: tiến độ · tài liệu · prototype · test · code · git",
+ "Checklist": "Checklist",
+ "Companion deck · Short & practical · Works offline": "Bộ slide kèm theo · Ngắn gọn & thực tế · Dùng offline",
+ "Companion to slides/index.html": "Bộ slide kèm theo của slides/index.html",
+ "Contract rule:": "Quy tắc hợp đồng:",
+ "Contract: CLAUDE.md · Who writes what": "Hợp đồng: CLAUDE.md · Ai viết gì",
+ "Copy-paste · works for every document": "Copy-paste · dùng được cho mọi tài liệu",
+ "Coverage vs every AC-###": "Độ phủ so với mọi AC-###",
+ "Do this next": "Làm tiếp theo",
+ "Document": "Tài liệu",
+ "Draft FEAT-001 brief + acceptance-criteria.md from docs/ba/templates/feature-request-template.md + acceptance-criteria-template.md. Story US-001 (Ops lead). Write AC-001…004 Given/When/Then; each AC gets edge + error lines. AC-003 must cover reconcile:run permission. Nothing untestable.": "Soạn brief FEAT-001 + acceptance-criteria.md từ docs/ba/templates/feature-request-template.md + acceptance-criteria-template.md. Story US-001 (Trưởng vận hành). Viết AC-001…004 dạng Given/When/Then; mỗi AC có dòng biên + lỗi. AC-003 phải bao gồm quyền reconcile:run. Không viết điều không kiểm chứng được.",
+ "Draft FEAT-001 feature-brief.md from docs/ba/templates/feature-request-template.md into docs/ba/features/FEAT-001-reconcile/ using only these answers: - Ops reconciles payouts by spreadsheet; mismatches found days late - One-click run; diffs show reasons; empty state proves clean day - Users: Ops lead (runner), Merchant (observer only) Mark every unknown ASSUMPTION: — invent no decisions. Keep US/AC ids.": "Soạn FEAT-001 feature-brief.md từ docs/ba/templates/feature-request-template.md vào docs/ba/features/FEAT-001-reconcile/ chỉ dùng các câu trả lời sau: - Vận hành đối soát khoản thanh toán bằng bảng tính; lệch phát hiện sau nhiều ngày - Chạy một chạm; chênh lệch kèm lý do; trạng thái trống chứng minh ngày sạch - Người dùng: Trưởng vận hành (chạy), Merchant (chỉ xem) Đánh dấu mọi điểm chưa rõ là ASSUMPTION: — không tự nghĩ quyết định. Giữ ID US/AC.",
+ "Draft INIT-001-product.md from docs/ba/templates/product-initiative-template.md using only: - Problem: payout mismatches found days late, by spreadsheet - Users: Ops lead (reconcile daily < 15 min), Merchant (see why diff) - KPI target: failed reconciliations/week −50% in month 1 (measured: support tag recon-fail) - Out of scope: auto-fix, scheduled runs, merchant self-service Mark unknowns ASSUMPTION:. Keep tables short — max 1 line per cell.": "Soạn INIT-001-product.md từ docs/ba/templates/product-initiative-template.md chỉ dùng: - Vấn đề: lệch khoản thanh toán phát hiện muộn nhiều ngày, bằng bảng tính - Người dùng: Trưởng vận hành (đối soát hằng ngày < 15 phút), Merchant (hiểu vì sao lệch) - Mục tiêu KPI: đối soát lỗi/tuần −50% trong tháng 1 (đo qua tag hỗ trợ recon-fail) - Ngoài phạm vi: tự sửa, chạy định kỳ, merchant tự phục vụ Đánh dấu điểm chưa rõ là ASSUMPTION:. Bảng ngắn — tối đa 1 dòng mỗi ô.",
+ "Draft → challenge → fix → commit": "Soạn nháp → chất vấn → sửa → commit",
+ "Edge/error cases are behaviours, not “handle errors”": "Trường hợp biên/lỗi là hành vi cụ thể, không phải “xử lý lỗi” chung chung",
+ "Every KPI has target + measured-by": "Mỗi KPI đều có chỉ tiêu + cách đo",
+ "Every vague word (“fast”) replaced by a measurable": "Mọi từ mơ hồ (“nhanh”) được thay bằng số đo được",
+ "Expected = observable text": "Kết quả mong đợi = văn bản quan sát được trên UI",
+ "FEAT-001 payout reconciliation": "FEAT-001 đối soát khoản thanh toán",
+ "Feature brief + stories": "Brief feature + story",
+ "From FEAT-001 acceptance-criteria.md, draft test-cases.feature from docs/ba/templates/test-cases-gherkin-template.md. One scenario per AC, tagged @TC-001… + @AC-001…. Steps use only UI-visible words (buttons, messages). Review: every AC covered?": "Từ acceptance-criteria.md của FEAT-001, soạn test-cases.feature từ docs/ba/templates/test-cases-gherkin-template.md. Mỗi AC một kịch bản, gắn thẻ @TC-001… + @AC-001…. Bước chỉ dùng từ nhìn thấy trên UI (nút, thông báo). Duyệt: mọi AC đã có kịch bản chưa?",
+ "Generate Playwright specs from it (Phase 3 red). You review the": "Sinh spec Playwright từ đó (Giai đoạn 3 red). Bạn duyệt",
+ "Gherkin test cases": "Test case Gherkin",
+ "Git: feat(FEAT-###): phase N - …": "Git: feat(FEAT-###): phase N - …",
+ "Given … When …": "Given … When …",
+ "Goals, targets, out-of-scope": "Mục tiêu, chỉ tiêu, ngoài phạm vi",
+ "Golden rule:": "Quy tắc vàng:",
+ "Good output looks like": "Kết quả đạt yêu cầu thì thế này",
+ "Guardrails": "Rào chắn",
+ "Haiku: upkeep + summaries": "Haiku: duy trì + tóm tắt",
+ "Hash table per phase commit": "Bảng hash commit theo từng giai đoạn",
+ "Hashes match": "Hash khớp",
+ "How approval actually works": "Cách việc duyệt thật sự diễn ra",
+ "Letting AI-dev and AI-review be the same pass": "Để AI vừa viết vừa duyệt trong cùng một lượt",
+ "Main deck:": "Bộ slide chính:",
+ "Matrix rows as ACs/tests land": "Cập nhật dòng ma trận mỗi khi có AC/test mới",
+ "Matrix rows, commit-hash table": "Dòng ma trận, bảng hash commit",
+ "Next step is one concrete thing": "Bước tiếp theo là đúng một việc cụ thể",
+ "No silent decisions": "Không có quyết định ngầm",
+ "No “works correctly”": "Không viết “hoạt động đúng”",
+ "Once per product · Phase 0": "Một lần mỗi sản phẩm · Giai đoạn 0",
+ "Opus: ambiguity calls": "Opus: quyết định điểm mơ hồ",
+ "Opus: challenge assumptions": "Opus: chất vấn giả định",
+ "Opus: coverage review": "Opus: duyệt độ phủ",
+ "Opus: gap review": "Opus: duyệt khoảng thiếu",
+ "Opus: independent challenge": "Opus: chất vấn độc lập",
+ "Opus: scope/KPI trade-offs": "Opus: đánh đổi phạm vi/KPI",
+ "Opus: your review gate": "Opus: cổng duyệt của bạn",
+ "Orphan checks all clear (§5 spine)": "Orphan check đạt hết (xương sống BA → QA, §5)",
+ "Orphan checks, next step": "Orphan check, bước tiếp theo",
+ "Out-of-scope list is explicit": "Danh sách ngoài phạm vi phải ghi rõ",
+ "Out: FEAT-### folder → commit phase 1": "Đầu ra: thư mục FEAT-### → commit giai đoạn 1",
+ "Out: INIT-###.md → commit phase 0": "Đầu ra: INIT-###.md → commit giai đoạn 0",
+ "Out: commit phase 5": "Đầu ra: commit giai đoạn 5",
+ "Paste 5–10 bullet facts (your answers)": "Dán 5–10 gạch đầu dòng dữ kiện (câu trả lời của bạn)",
+ "Per feature · Phase 3 · human-readable layer": "Mỗi feature · Giai đoạn 3 · lớp dễ đọc",
+ "Per feature · Phases 0–1": "Mỗi feature · Giai đoạn 0–1",
+ "Per iteration · Phase 5 · mostly mechanical": "Mỗi vòng lặp · Giai đoạn 5 · phần lớn việc theo khuôn mẫu",
+ "Personas are departments, not people with jobs": "Persona là cả một phòng ban, không phải con người với việc cần làm",
+ "Phase gate": "Cổng giai đoạn",
+ "Pick the doc + template path": "Chọn tài liệu + đường dẫn template",
+ "Problem, outcome, priorities": "Vấn đề, kết quả mong muốn, mức ưu tiên",
+ "Product initiative": "Initiative sản phẩm",
+ "Reject if…": "Loại bỏ nếu…",
+ "Remember:": "Hãy nhớ:",
+ "Review: assumptions + orphans, then commit": "Duyệt: giả định + orphan, rồi mới commit",
+ "Running example throughout:": "Ví dụ xuyên suốt:",
+ "Scenario: …": "Scenario: …",
+ "Shape": "Hình dạng",
+ "Skill: using-superpowers (always first)": "Skill: using-superpowers (luôn đầu tiên)",
+ "Skill: verification-before-completion": "Skill: verification-before-completion",
+ "Skill: writing-plans (before drafting)": "Skill: writing-plans (trước khi soạn nháp)",
+ "Skills: brainstorming · aj-geddes…@business-analyst (optional)": "Skills: brainstorming · aj-geddes…@business-analyst (tùy chọn)",
+ "Skills: brainstorming · writing-plans": "Skills: brainstorming · writing-plans",
+ "Skills: requesting-code-review · verification-before-completion": "Skills: requesting-code-review · verification-before-completion",
+ "Skills: test-driven-development · testdino-hq/playwright-skill (optional)": "Skills: test-driven-development · testdino-hq/playwright-skill (tùy chọn)",
+ "Skills: using-superpowers → brainstorming": "Skills: using-superpowers → brainstorming",
+ "Sonnet: draft from answers": "Sonnet: soạn nháp từ câu trả lời",
+ "Sonnet: draft scenarios": "Sonnet: soạn kịch bản",
+ "Sonnet: drafting": "Sonnet: soạn thảo",
+ "Start: using-superpowers → brainstorming": "Bắt đầu: using-superpowers → brainstorming",
+ "Strike or confirm": "Loại bỏ hoặc xác nhận",
+ "Target": "Mục tiêu",
+ "Targets invented (“−30%” with no basis)": "Mục tiêu bị bịa (“−30%” không có căn cứ)",
+ "Template": "Template",
+ "Template + answers": "Template + câu trả lời",
+ "Templates:": "Template:",
+ "The 4-part assignment": "Mẫu giao việc 4 phần",
+ "The division of labour": "Phân công ai làm gì",
+ "Then": "Then",
+ "Then … And …": "Then … And …",
+ "Traceability + progress": "Truy vết + tiến độ",
+ "Update FEAT-001 traceability.md + progress-log.md from the templates. Add one matrix row per AC (INIT→FEAT→US→AC→TC→code); paste this iteration's phase commit hashes into the log table. Flag any AC with no scenario as ORPHAN — invent nothing.": "Cập nhật traceability.md + progress-log.md của FEAT-001 từ các template. Thêm một dòng ma trận cho mỗi AC (INIT→FEAT→US→AC→TC→code); dán hash commit theo giai đoạn của vòng lặp này vào bảng nhật ký. Đánh dấu AC nào thiếu kịch bản là ORPHAN — không tự nghĩ thêm.",
+ "Vision, KPI, persona, scope tables": "Bảng tầm nhìn, KPI, persona, phạm vi",
+ "Vision: problem only, no solution smuggled in": "Tầm nhìn: chỉ nêu vấn đề, không lén nhét giải pháp",
+ "What did you invent? Strike it or justify it.": "Bạn đã tự nghĩ ra gì? Hãy loại bỏ hoặc biện minh.",
+ "Where things live": "Mọi thứ ở đâu",
+ "Worked example: FEAT-001 packet in": "Ví dụ mẫu: gói FEAT-001 tại",
+ "Yes — every workflow document can be drafted by AI. Your job is smaller and more valuable:": "Đúng — mọi tài liệu trong workflow đều có thể giao AI soạn nháp. Phần việc của bạn nhỏ hơn nhưng giá trị hơn:",
+ "You (or Opus) probe": "Bạn (hoặc Opus) chất vấn",
+ "You can restate the feature from docs alone": "Bạn mô tả lại được feature chỉ từ tài liệu",
+ "You check": "Bạn kiểm tra",
+ "You decide.": "Bạn quyết định.",
+ "You must confirm": "Bạn phải xác nhận",
+ "You own (confirm)": "Bạn chịu trách nhiệm (xác nhận)",
+ "You paste facts": "Bạn dán dữ kiện",
+ "Your answers": "Câu trả lời của bạn",
+ "Your first assignment, in 3 minutes": "Bài giao đầu tiên của bạn, trong 3 phút",
+ "and confirm or strike it. A silent invention becomes a silent bug.": "và xác nhận hoặc gỡ bỏ. Quyết định bị bịa ra ngầm sẽ thành bug ngầm.",
+ "assign clearly, answer honestly, approve ruthlessly": "giao việc rõ ràng, trả lời thật lòng, duyệt nghiêm khắc",
+ "for unknowns · keep IDs consistent · short": "cho điểm chưa rõ · giữ ID nhất quán · ngắn gọn",
+ "git log": "git log",
+ "if the AI invents a decision (KPI target, permission rule, scope), mark it": "nếu AI tự bịa ra quyết định (mục tiêu KPI, quy tắc phân quyền, phạm vi), hãy đánh dấu nó",
+ "initiative · feature · ACs · Gherkin · traceability · progress": "initiative · feature · AC · Gherkin · truy vết · tiến độ",
+ "scaffold/": "scaffold/",
+ "slides/index.html": "slides/index.html",
+ "template + your answers + “mark assumptions”": "template + câu trả lời + “đánh dấu giả định”",
+ "tests/e2e/reconcile.feature.template": "tests/e2e/reconcile.feature.template",
+ "unknowns become ASSUMPTION, never silent guesses": "phần chưa rõ phải thành ASSUMPTION, tuyệt đối không đoán ngầm",
+ "— bullet facts only; the AI formats, you don't": "— chỉ gạch đầu dòng dữ kiện; AI lo phần định dạng",
+ "— point at the file: “from": "— chỉ tới file: “từ",
+ "— same feature as the main deck. Navigate with → ← or space.": "— cùng feature với bộ slide chính. Điều hướng bằng → ← hoặc phím cách.",
+ "— which FEAT/INIT, which folder the draft lands in": "— FEAT/INIT nào, bản nháp nằm ở thư mục nào",
+ "“List every ASSUMPTION you made and why.”": "“Liệt kê mọi ASSUMPTION bạn đã đưa ra và vì sao.”",
+ "“Make it comprehensive” (→ bloated, unreviewable)": "“Viết cho thật đầy đủ” (→ phình to, không ai duyệt nổi)",
+ "“What did you invent? Strike it or justify it.”": "“What did you invent? Strike it or justify it.”",
+ "“Which AC can a tester not observe in the UI? Fix it.”": "“AC nào mà tester không quan sát được trên UI? Hãy sửa.”",
+ "“Who writes what”": "“Ai viết gì”",
+ "“Why this target?”": "“Vì sao mục tiêu này?”",
+ "≥1 scenario per AC": "≥1 kịch bản mỗi AC"
+};
+var I18N_EN = {}; /* per-node stored English originals, keyed by node id */
+var i18nNodes = [];
+function i18nIsCodeParent(el){
+  var n=el;
+  while(n && n.nodeType===1){
+    if(n.tagName==='PRE'||n.tagName==='CODE'||n.tagName==='SCRIPT'||n.tagName==='STYLE') return true;
+    n=n.parentElement;
+  }
+  return false;
+}
+function i18nCollect(){
+  var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var parent=node.parentElement;
+    if(!parent || i18nIsCodeParent(parent)) return;
+    if(parent.closest && parent.closest('#theme-toggle')) return;
+    var raw=node.nodeValue;
+    var trimmed=raw.trim();
+    if(!trimmed) return;
+    if(/^[0-9\s#\-–—·\/.+:()[\]{}<>|_=@%*~^]+$/.test(trimmed)) return;
+    node._i18nId = i18nNodes.length;
+    node._i18nRaw = raw;
+    node._i18nKey = trimmed;
+    I18N_EN[node._i18nId] = raw;
+    i18nNodes.push(node);
+  });
+}
+function i18nApply(lang){
+  i18nNodes.forEach(function(node){
+    var raw = node._i18nRaw;
+    var key = node._i18nKey;
+    var text = (lang==='vi' && key in I18N_VI) ? I18N_VI[key] : key;
+    var lead = raw.slice(0, raw.indexOf(key));
+    var trail = raw.slice(raw.indexOf(key)+key.length);
+    node.nodeValue = lead + text + trail;
+  });
+  document.documentElement.lang = lang;
+  var enBtn=document.getElementById('lang-en'), viBtn=document.getElementById('lang-vi');
+  if(enBtn) enBtn.setAttribute('aria-pressed', lang==='en'?'true':'false');
+  if(viBtn) viBtn.setAttribute('aria-pressed', lang==='vi'?'true':'false');
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  if(prev) prev.textContent = (lang==='vi' ? '← Trước' : '← Prev');
+  if(next) next.textContent = (lang==='vi' ? 'Tiếp →' : 'Next →');
+  var grand=document.querySelector('.langtoggle');
+  if(grand) grand.setAttribute('aria-label', lang==='vi' ? 'Ngôn ngữ' : 'Language');
+  var nav=document.querySelector('.nav');
+  if(nav) nav.setAttribute('aria-label', lang==='vi' ? 'Điều hướng slide' : 'Slide navigation');
+  document.title = (lang==='vi' ? 'Quy trình Vibe Coding' : 'Vibe Coding Workflow');
+  if(typeof themeApply==='function'){ themeApply(currentTheme, lang); }
+  if(typeof render==='function'){ render(idx,false); }
+}
+function i18nDetect(){
+  /* Presentation file: default English on every reload. ?lang=vi|en overrides.
+     Toggle state is in-memory (per-node stored originals) — no storage needed. */
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='vi'||q==='en') return q;
+  }catch(e){}
+  return 'en';
+}
+
+  i18nCollect();
+  i18nApply(i18nDetect());
+  themeApply(themeDetect(), document.documentElement.lang||'en');
+  var _theme=document.getElementById('theme-toggle');
+  if(_theme) _theme.addEventListener('click', themeToggle);
+var currentTheme = 'light';
+function themeDetect(){
+  /* Presentation file: follow OS on load (in-memory after). ?theme=dark|light overrides. */
+  try{
+    var q=new URLSearchParams(location.search).get('theme');
+    if(q==='dark'||q==='light') return q;
+  }catch(e){}
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  }catch(e){}
+  return 'light';
+}
+function themeApply(theme, lang){
+  currentTheme = (theme==='dark') ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  var btn=document.getElementById('theme-toggle');
+  if(btn){
+    btn.setAttribute('aria-pressed', currentTheme==='dark' ? 'true' : 'false');
+    btn.setAttribute('aria-label', lang==='vi' ? 'Bật/tắt chế độ tối' : 'Toggle dark mode');
+    btn.textContent = (lang==='vi')
+      ? (currentTheme==='dark' ? '☀️ Sáng' : '🌙 Tối')
+      : (currentTheme==='dark' ? '☀️ Light' : '🌙 Dark');
+  }
+}
+function themeToggle(){
+  themeApply(currentTheme==='dark' ? 'light' : 'dark', document.documentElement.lang||'en');
+}
+
+  var _en=document.getElementById('lang-en'), _vi=document.getElementById('lang-vi');
+  if(_en) _en.addEventListener('click', function(){ i18nApply('en'); });
+  if(_vi) _vi.addEventListener('click', function(){ i18nApply('vi'); });
+})();
+</script>
+</body>
+</html>

@@ -384,7 +384,7 @@ npm run test:e2e                  # green = Phase 4 done</code></pre>
 </section>
 
 <!-- 14 RISKS -->
-<section class="slide" data-title="Risks &amp; anti-patterns" data-title-vi="Rủi ro &amp; phản-pattern">
+<section class="slide" data-title="Risks &amp; anti-patterns" data-title-vi="Rủi ro &amp; anti-pattern">
   <div class="slide-inner">
     <p class="eyebrow">Failure modes to design against</p>
     <h2>Risks &amp; anti-patterns</h2>
@@ -449,6 +449,7 @@ git revert &lt;phase-3-hash&gt;                                     # undo exact
     <div class="tablewrap"><table><tr><th>Path</th><th>What</th></tr>
     <tr><td><code>CLAUDE.md</code></td><td>Agent contract — loop, artifacts, skills, tiers, git, Done (§1–12)</td></tr>
     <tr><td><code>slides/index.html</code></td><td>This deck (single file, offline, <code>#slide-N</code> links)</td></tr>
+    <tr><td><code>slides/doc-assign.html</code></td><td>Companion deck — assign docs to AI (9 slides, copy-paste prompts)</td></tr>
     <tr><td><code>.gitignore</code> · git history</td><td>Per-phase commits (<code>CLAUDE.md §12</code>); <code>git log</code> is the progress ledger</td></tr>
     <tr><td><code>scaffold/</code></td><td>Copy-paste starter for new projects — starter <code>CLAUDE.md</code> + templates + FEAT-001 packet (<code>cp -R scaffold/. …</code>)</td></tr>
     <tr><td><code>docs/ba/templates/</code></td><td>Initiative · feature brief · ACs · traceability · progress log · Gherkin test cases</td></tr>
@@ -529,7 +530,7 @@ npx skills add testdino-hq/playwright-skill@playwright-skill</code></pre><p clas
 
 /* ===== i18n (EN default / VI) — text nodes translated by English key; code, paths, IDs stay English ===== */
 var I18N_VI = {
- "# FEAT-001: 1-click payout reconciliation As a Ops lead (US-001) I want to run reconciliation so that payouts match sales. AC-001 Given sales synced When I click Run Then diffs list with reasons AC-002 Given no sales When I click Run Then empty-state + \"Nothing to reconcile\" AC-003 Given no permission When I open Reconcile Then access denied, no Run button AC-004 Given sync failed When I click Run Then error banner + Retry, no partial diffs": "# FEAT-001: Đối soát khoản chi một chạm — Với vai trò Trưởng vận hành (US-001) tôi muốn chạy đối soát để khoản chi khớp doanh số. AC-001 Given doanh số đã đồng bộ When tôi nhấp Run Then danh sách chênh lệch kèm lý do AC-002 Given không có doanh số When tôi nhấp Run Then trạng thái trống + \"Không có gì để đối soát\" AC-003 Given không có quyền When tôi mở Reconcile Then từ chối truy cập, không có nút Run AC-004 Given đồng bộ lỗi When tôi nhấp Run Then banner lỗi + Retry, không có chênh lệch một phần",
+ "# FEAT-001: 1-click payout reconciliation As a Ops lead (US-001) I want to run reconciliation so that payouts match sales. AC-001 Given sales synced When I click Run Then diffs list with reasons AC-002 Given no sales When I click Run Then empty-state + \"Nothing to reconcile\" AC-003 Given no permission When I open Reconcile Then access denied, no Run button AC-004 Given sync failed When I click Run Then error banner + Retry, no partial diffs": "# FEAT-001: Đối soát khoản thanh toán một chạm — Với vai trò Trưởng vận hành (US-001) tôi muốn chạy đối soát để khoản thanh toán khớp doanh số. AC-001 Given doanh số đã đồng bộ When tôi nhấp Run Then danh sách chênh lệch kèm lý do AC-002 Given không có doanh số When tôi nhấp Run Then trạng thái trống + \"Không có gì để đối soát\" AC-003 Given không có quyền When tôi mở Reconcile Then từ chối truy cập, không có nút Run AC-004 Given đồng bộ lỗi When tôi nhấp Run Then banner lỗi + Retry, không có chênh lệch một phần",
  "# repo commands the loop assumes npx skills find \"playwright testing qa\" # discover/verify skills npm run test:e2e # or: npx playwright test # evidence line for progress log: \"tests/e2e/reconcile.spec.ts → 4 passed\"": "# lệnh repo mà vòng lặp giả định npx skills find \"playwright testing qa\" # khám phá/kiểm chứng skill npm run test:e2e # hoặc: npx playwright test # dòng bằng chứng cho nhật ký tiến độ: \"tests/e2e/reconcile.spec.ts → 4 passed\"",
  "(@TC-###": "(@TC-###",
  "(failing)": "(đang fail)",
@@ -601,7 +602,7 @@ var I18N_VI = {
  "Ambiguity calls & trade-offs": "Các quyết định mơ hồ & đánh đổi",
  "Ambiguity, architecture, independent review": "Mơ hồ, kiến trúc, duyệt độc lập",
  "An iteration missing any one is not done — whatever the demo looks like. Log them in": "Một vòng lặp thiếu bất kỳ đầu ra nào là chưa xong — dù demo trông thế nào. Ghi vào",
- "Anti-pattern": "Phản-pattern",
+ "Anti-pattern": "Anti-pattern",
  "Appendix": "Phụ lục",
  "Appendix · repo map & links": "Phụ lục · bản đồ repo & link",
  "Artifact": "Đầu ra",
@@ -622,6 +623,7 @@ var I18N_VI = {
  "Clickable, labelled": "Bấm được, có nhãn",
  "Commit at the gate,": "Commit tại cổng duyệt,",
  "Commit subject": "Tiêu đề commit",
+ "Companion deck — assign docs to AI (9 slides, copy-paste prompts)": "Bộ slide phụ — giao tài liệu cho AI (9 slide, mẫu sao-dán)",
  "Constraints · assumptions · risks": "Ràng buộc · giả định · rủi ro",
  "Contains": "Chứa",
  "Contract: CLAUDE.md": "Hợp đồng làm việc: CLAUDE.md",
@@ -658,8 +660,8 @@ var I18N_VI = {
  "FEAT-###/test-cases.feature": "FEAT-###/test-cases.feature",
  "FEAT-001": "FEAT-001",
  "FEAT-001 through git — the same feature, one atomic commit at each gate. History is your undo button": "FEAT-001 qua git — cùng feature, một commit nguyên tử tại mỗi cổng. Lịch sử là nút hoàn tác của bạn",
- "FEAT-001 — 1-click payout reconciliation": "FEAT-001 — đối soát khoản chi một chạm",
- "FEAT-001 — 1-click payout reconciliation (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Every phase slide uses this same feature — no new example per step.": "FEAT-001 — đối soát khoản chi một chạm (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Mọi slide theo giai đoạn đều dùng feature này — không đổi ví dụ mỗi bước.",
+ "FEAT-001 — 1-click payout reconciliation": "FEAT-001 — đối soát khoản thanh toán một chạm",
+ "FEAT-001 — 1-click payout reconciliation (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Every phase slide uses this same feature — no new example per step.": "FEAT-001 — đối soát khoản thanh toán một chạm (INIT-001 → FEAT-001 → US-001 → AC-001…004 → Playwright → Next.js). Mọi slide theo giai đoạn đều dùng feature này — không đổi ví dụ mỗi bước.",
  "Failure modes to design against": "Các dạng thất bại cần phòng",
  "Feature packet": "Gói feature",
  "Fill vision/peers or brief + non-goals": "Điền tầm nhìn/các bên liên quan hoặc brief + ngoài phạm vi",
@@ -712,7 +714,7 @@ var I18N_VI = {
  "Inputs → Outputs per phase": "Đầu vào → Đầu ra theo giai đoạn",
  "Instantiated": "Các bản đã điền",
  "Job": "Công việc",
- "KPI example: “failed reconciliations / week — target −50% in first month — measured from support tag": "Ví dụ KPI: “số lần đối soát lỗi / tuần — mục tiêu −50% tháng đầu — đo từ thẻ hỗ trợ",
+ "KPI example: “failed reconciliations / week — target −50% in first month — measured from support tag": "Ví dụ KPI: “số lần đối soát lỗi / tuần — mục tiêu −50% tháng đầu — đo qua tag hỗ trợ",
  "Label mocks; Phase 4 rebuilds to green": "Đánh dấu dữ liệu giả; Giai đoạn 4 xây lại tới green",
  "Local superpowers — before creative / multi-step work": "Superpowers cục bộ — trước việc sáng tạo / nhiều bước",
  "Local superpowers — routes to the right process skill, always first": "Superpowers cục bộ — điều hướng tới skill quy trình đúng, luôn đầu tiên",
@@ -724,7 +726,7 @@ var I18N_VI = {
  "Mechanical, well-specified, high-volume": "Cơ học, đặc tả rõ, khối lượng lớn",
  "Merchant": "Merchant (người bán)",
  "Minimal code passing those tests": "Code tối thiểu để các test đó pass",
- "Minimal code to green, per slice": "Code tối thiểu để green, theo lát",
+ "Minimal code to green, per slice": "Code tối thiểu để green, theo từng slice",
  "Minimal code · green": "Code tối thiểu · green",
  "Mock data marked as mock": "Dữ liệu giả được đánh dấu là giả",
  "Mock data ships; tech debt fossilises": "Dữ liệu giả lên production; nợ kỹ thuật đóng băng",
@@ -750,7 +752,7 @@ var I18N_VI = {
  "One commit per phase gate; hashes in progress log": "Một commit tại mỗi cổng giai đoạn; hash trong nhật ký tiến độ",
  "One commit per phase; hashes recorded; tree clean at gates": "Một commit mỗi giai đoạn; ghi hash; cây sạch tại cổng",
  "One concern per commit; refactor separate, only while green": "Một mối quan tâm mỗi commit; refactor riêng, chỉ khi green",
- "One worked example throughout: FEAT-001 payout reconciliation": "Một ví dụ mẫu xuyên suốt: FEAT-001 đối soát khoản chi",
+ "One worked example throughout: FEAT-001 payout reconciliation": "Một ví dụ mẫu xuyên suốt: FEAT-001 đối soát khoản thanh toán",
  "One worked example, end to end:": "Một ví dụ mẫu duy nhất, từ đầu đến cuối:",
  "Open questions answered — or parked as stated assumptions": "Câu hỏi mở đã trả lời — hoặc tạm để dưới dạng giả định đã tuyên bố",
  "Open the file directly — no server, no build": "Mở file trực tiếp — không server, không build",
@@ -766,7 +768,7 @@ var I18N_VI = {
  "Opus: gap review": "Opus: duyệt khoảng thiếu",
  "Opus: phase-gate decisions": "Opus: quyết định ở cổng duyệt",
  "Opus: vision, scope & KPI trade-offs": "Opus: đánh đổi tầm nhìn, phạm vi & KPI",
- "Orphan checks (block Done)": "Kiểm tra mồ côi (chặn Done)",
+ "Orphan checks (block Done)": "Orphan check (chặn Done)",
  "Out": "Ra",
  "Out: .feature (reviewed) + red specs in tests/e2e/": "Đầu ra: .feature (đã duyệt) + spec red tại tests/e2e/",
  "Out: FEAT-###-* folder": "Đầu ra: thư mục FEAT-###-*",
@@ -829,7 +831,7 @@ var I18N_VI = {
  "Prototype ≠ product:": "Prototype ≠ sản phẩm:",
  "Quality bar (your QA nose applies)": "Chuẩn chất lượng (dùng trực giác QA của bạn)",
  "Real labels & copy from ACs": "Nhãn & nội dung thật từ AC",
- "Reconcile daily payouts in < 15 min": "Đối soát khoản chi hàng ngày trong < 15 phút",
+ "Reconcile daily payouts in < 15 min": "Đối soát khoản thanh toán hàng ngày trong < 15 phút",
  "Record reviewer sign-off in brief": "Ghi xác nhận của người duyệt vào brief",
  "Red Playwright specs": "Spec Playwright (red)",
  "Red commit before any code commit: history proves TDD": "Commit red trước mọi commit code: lịch sử chứng minh TDD",
@@ -844,7 +846,7 @@ var I18N_VI = {
  "Review gates between phases": "Các cổng duyệt giữa các giai đoạn",
  "Reviewer can restate the feature from docs alone": "Người duyệt có thể mô tả lại feature chỉ từ tài liệu",
  "Reviewer gets code + criteria,": "Người duyệt nhận code + tiêu chí,",
- "Risks & anti-patterns": "Rủi ro & phản-pattern",
+ "Risks & anti-patterns": "Rủi ro & anti-pattern",
  "Roadmap": "Lộ trình",
  "Role/label/text selectors (Playwright rule 2)": "Selector role/label/text (quy tắc Playwright 2)",
  "Rule of the repo:": "Quy tắc của repo:",
@@ -854,7 +856,7 @@ var I18N_VI = {
  "Scope / non-goals": "Phạm vi / ngoài phạm vi",
  "Scope: what is": "Phạm vi: điều gì nằm",
  "Sections": "Các mục",
- "See why a payout differs from sales": "Hiểu vì sao khoản chi lệch với doanh số",
+ "See why a payout differs from sales": "Hiểu vì sao khoản thanh toán lệch với doanh số",
  "Select by role/label/text — what users see": "Chọn theo role/label/text — thứ người dùng thấy",
  "Selector-coupled tests": "Test dính selector",
  "Set up (once)": "Thiết lập (một lần)",
@@ -902,7 +904,7 @@ var I18N_VI = {
  "The agent does": "AI agent sẽ",
  "The loop at a glance": "Vòng lặp tổng quan",
  "The plan already carries the decision — just execute": "Kế hoạch đã mang quyết định — cứ thực thi",
- "The reframe": "Định vị lại",
+ "The reframe": "Đổi góc nhìn",
  "This deck (single file, offline,": "Bộ slide này (một file, offline,",
  "Tier": "Tầng",
  "Tier table — Haiku/Sonnet by default": "Bảng tầng — mặc định Haiku/Sonnet",
@@ -939,7 +941,7 @@ var I18N_VI = {
  "Write specs from ACs in": "Viết spec từ AC tại",
  "Writes the test code & implementation": "Viết code test & code triển khai",
  "You keep control of": "Bạn giữ quyền kiểm soát",
- "Your BA & testing instincts are the pipeline": "Bản năng BA & kiểm thử của bạn chính là hệ thống",
+ "Your BA & testing instincts are the pipeline": "Phản xạ nghề BA & kiểm thử của bạn chính là pipeline.",
  "Your first feature": "Feature đầu tiên của bạn",
  "Your first feature: checklist": "Feature đầu tiên của bạn: checklist",
  "a Playwright test": "một test Playwright",
@@ -1002,6 +1004,7 @@ var I18N_VI = {
  "red for the right reason": "red vì đúng lý do",
  "reset --hard": "reset --hard",
  "scaffold/": "scaffold/",
+ "slides/doc-assign.html": "slides/doc-assign.html",
  "sweeps · fork/general for builds": "quét codebase · fork/general để xây dựng",
  "template (once per product).": "template (một lần cho mỗi sản phẩm).",
  "template (per feature, the iteration packet).": "template (mỗi feature, gói lặp).",

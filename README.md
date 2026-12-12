@@ -23,6 +23,7 @@ test cases (Gherkin) + Playwright code, executable code, git commits** (one comm
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Agent contract: loop, artifacts, skills, tiers, Git (§12), Definition of Done |
 | [`slides/index.html`](slides/index.html) | The deck (17 slides) |
+| [`slides/doc-assign.html`](slides/doc-assign.html) | Companion deck (9 slides): assign each doc type to AI — copy-paste prompts, review loop |
 | [`scaffold/`](scaffold/) | Copy-paste starter for new projects: starter `CLAUDE.md` + templates + FEAT-001 example + `.gitignore` — `cp -R scaffold/. <new-project>/` |
 | `docs/ba/templates/` | Product-initiative & feature-request templates (+ AC, traceability, progress-log, Gherkin test cases) |
 | `docs/ba/initiatives/` | `INIT-###-<slug>.md` — one per product initiative |

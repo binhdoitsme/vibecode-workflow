@@ -22,6 +22,25 @@ the pipeline, with AI agents doing the typing.
 Never start coding until the correct template exists and the ambiguity
 questions in Phase 1 are answered or explicitly parked as assumptions.
 
+### Who writes what — AI drafts, human decides
+
+Yes, AI writes the documents; the human **assigns, answers, and approves**.
+Never approve an unreviewed AI draft, and never let the AI invent a
+decision (scope, KPI target, permission rule) silently:
+
+| Document | AI drafts | Human owns (must confirm) |
+|---|---|---|
+| Product initiative | Vision/KPI/persona/scope tables from your answers | Goals, targets, out-of-scope list |
+| Feature brief + stories | Brief, `US-###`, rules | Problem, outcome, priorities |
+| Acceptance criteria | `AC-###` incl. edge/error cases | Behaviour wording; nothing untestable |
+| Gherkin test cases | `@TC-###` scenarios in UI-visible words | Coverage vs every `AC-###` |
+| Traceability + progress log | Matrix rows, commit-hash table | Orphan checks; next step |
+
+Short teaching deck: `slides/doc-assign.html` (9 slides). Assignment pattern (copy-paste): *"Draft `<doc>` from `<template path>`
+for `<FEAT/INIT>` using only my answers below. Mark every unknown as
+`ASSUMPTION:` — do not invent decisions. Keep IDs (`US/AC/TC`) consistent
+with `<existing docs>`."* Full prompts: `slides/doc-assign.html` (workflow repo).
+
 ## 3. The per-feature loop (mandatory, every feature, no skipping)
 
 ```
