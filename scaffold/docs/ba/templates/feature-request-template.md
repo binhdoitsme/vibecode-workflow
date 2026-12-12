@@ -29,13 +29,13 @@
 Format: `US-###` · As a \<persona\> I want \<capability\> so that \<outcome\>.
 
 | ID | Story | Persona | Priority |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | US-001 | As a … I want … so that … | | |
 
 ## 4. Business rules
 
 | Rule | Statement | Source/rationale |
-|---|---|---|
+| --- | --- | --- |
 | BR-001 | | |
 
 ## 5. Acceptance criteria (Phase 1 gate)
@@ -44,7 +44,7 @@ Full criteria live in `acceptance-criteria.md` (template alongside this one).
 Every `AC-###` must be Given/When/Then and cover edge + error paths.
 
 | AC ID | Story | Summary | Edge/error cases covered? |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC-001 | US-001 | | ☐ |
 
 ## 6. Prototype (Phase 2)

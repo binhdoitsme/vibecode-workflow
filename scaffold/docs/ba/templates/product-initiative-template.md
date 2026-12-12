@@ -15,13 +15,13 @@ No solution language yet — problems and outcomes only.>
 ## 2. Goals & success metrics (KPIs)
 
 | Goal | Metric | Target | Measured by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | <outcome> | <measurable> | <value> | <instrument/source> |
 
 ## 3. Users & personas
 
 | Persona | Who they are | Top jobs-to-be-done | Key pains |
-|---|---|---|---|
+| --- | --- | --- | --- |
 
 ## 4. Scope
 
@@ -34,7 +34,7 @@ No solution language yet — problems and outcomes only.>
 ## 5. Constraints, assumptions, dependencies
 
 | Type | Item | Impact if wrong |
-|---|---|---|
+| --- | --- | --- |
 | Constraint | | |
 | Assumption | | |
 | Dependency | | |
@@ -42,17 +42,17 @@ No solution language yet — problems and outcomes only.>
 ## 6. Risks & mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 
 ## 7. Feature roadmap (epic-level)
 
 | Epic `FEAT-###` | Outcome | Priority (MoSCoW) | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 
 ## 8. Technology & data decisions
 
 | Decision | Choice | Why | Revisit when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Stack (worked example) | Next.js single repo | Prototype → full-stack in one place | |
 | Testing | Playwright + Playwright MCP | UI-driven TDD from ACs | |
 | Data/persistence | <stub DB / Postgres / …> | | |
@@ -60,12 +60,12 @@ No solution language yet — problems and outcomes only.>
 ## 9. Glossary
 
 | Term | Meaning |
-|---|---|
+| --- | --- |
 
 ## 10. Decision log
 
 | Date | Decision | Decided by | Rationale |
-|---|---|---|---|
+| --- | --- | --- | --- |
 
 ## Initiative checklist
 

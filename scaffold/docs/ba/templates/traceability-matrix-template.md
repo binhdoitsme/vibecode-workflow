@@ -6,7 +6,7 @@
 `INIT → FEAT → US → AC → Playwright TC → code`
 
 | Initiative | Feature | Story | Acceptance criterion | Playwright test (`tests/e2e/…spec.ts`) | Code (`app/…`) | Status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | INIT-001 | FEAT-001 | US-001 | AC-001 | `test('AC-001: …')` | `app/…` | ☐ red · ☐ green · ☑ verified |
 
 ## Orphan checks

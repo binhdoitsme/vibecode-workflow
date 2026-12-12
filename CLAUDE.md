@@ -154,6 +154,8 @@ Rule: **match model power to decision ambiguity, not to task size.** Fresh subag
 CLAUDE.md                        this contract
 slides/index.html                the teaching deck (open offline)
 scaffold/                        copy-paste starter for new projects (CLAUDE.md + templates + FEAT-001 example)
+scaffold-takeover/             copy-in starter for existing codebases (T0–T5 audit loop, characterization net)
+slides/takeover.html           takeover deck (9 slides; main deck stays the steady-state loop)
 docs/ba/templates/               initiative + feature + AC + traceability + progress + Gherkin test-case templates
 docs/ba/initiatives/             INIT-###-*.md
 docs/ba/features/FEAT-###-<slug>/  brief, stories, ACs, tests-list, traceability, progress-log
@@ -185,7 +187,9 @@ routes. The loop and artifacts are stack-agnostic — swap the stack in the
 initiative template, keep everything else.
 
 **Start a new project:** `cp -R scaffold/. <new-project>/` then
-`git init -b main` there. The scaffold mirrors this contract exactly
+`git init -b main` there. **Take over existing code instead?** Copy
+`scaffold-takeover/.` INTO the repo (baseline commit first; never
+overwrite app code) and run T0–T5 (§3b) before the normal loop. The scaffold mirrors this contract exactly
 (templates, `.gitignore`, FEAT-001 worked example, starter `CLAUDE.md`).
 
 ## 12. Git integration — one commit per phase (revertability + progress)

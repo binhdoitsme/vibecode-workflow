@@ -13,7 +13,7 @@ the pipeline, with AI agents doing the typing.
 ## 2. Pick the right template first
 
 | Situation | Template | Location to instantiate |
-|---|---|---|
+| --- | --- | --- |
 | New product / new major initiative | `docs/ba/templates/product-initiative-template.md` | `docs/ba/initiatives/INIT-###-<slug>.md` |
 | New feature in an existing product | `docs/ba/templates/feature-request-template.md` | `docs/ba/features/FEAT-###-<slug>/` |
 
@@ -27,7 +27,7 @@ Never approve an unreviewed AI draft, and never let the AI invent a
 decision (scope, KPI target, permission rule) silently:
 
 | Document | AI drafts | Human owns (must confirm) |
-|---|---|---|
+| --- | --- | --- |
 | Product initiative | Vision/KPI/persona/scope tables from your answers | Goals, targets, out-of-scope list |
 | Feature brief + stories | Brief, `US-###`, rules | Problem, outcome, priorities |
 | Acceptance criteria | `AC-###` incl. edge/error cases | Behaviour wording; nothing untestable |
@@ -127,7 +127,7 @@ INIT-001 → FEAT-003 → US-012 → AC-004 → TC (Playwright test) → app/...
 Rule: **match model power to decision ambiguity, not to task size.** Fresh subagent per review gate; main session keeps the plan and synthesis.
 
 | Tier | Use for | In this loop |
-|---|---|---|
+| --- | --- | --- |
 | **Opus** (better) | Ambiguous requirements, architecture/API shape, coverage & code review, the "is this actually right?" gate | Phase 1 trade-offs, Phase 3 coverage review, Phase 4 architecture + final review |
 | **Sonnet** (mid) | Implementation from a settled spec/plan, test authoring, prototype builds | Phases 2–4 main build work |
 | **Haiku** (lower) | Mechanical, well-specified, high-volume: summaries, traceability upkeep, test-run reports, format conversions | **AUTO-assigned:** traceability + progress-log upkeep (unprompted, §5); progress-log drafting, suite-run summaries, doc plumbing |
@@ -192,7 +192,7 @@ feat(FEAT-###): phase <N> - <short summary>
 ```
 
 | Phase | Subject example | Contains |
-|---|---|---|
+| --- | --- | --- |
 | 0 | `feat(FEAT-001): phase 0 - template` | Initiative/feature packet |
 | 1 | `feat(FEAT-001): phase 1 - BA docs (US/AC)` | Stories, rules, ACs |
 | 2 | `feat(FEAT-001): phase 2 - UI prototype` | `prototypes/ui/reconcile/` |

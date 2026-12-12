@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FEAT-001 Prototype — Reconcile (US-001)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui,sans-serif;margin:2rem;max-width:760px;line-height:1.5}
+  .screen{border:1px solid #999;border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+  .label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#666}
+  button{padding:.5rem 1rem;font-weight:700}
+  .alert{border:1px solid #b91c1c;background:#fef2f2;padding:.6rem .9rem;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>FEAT-001 Prototype — Reconcile</h1>
+<p>Mock prototype only (Phase 2). Every screen labelled with the US/AC it illustrates. Replace with your feature's screens; keep labels + mock-data markers.</p>
+
+<section class="screen" id="ac-001">
+  <p class="label">AC-001 · US-001 — Run + diffs list</p>
+  <h2>Reconcile payouts</h2>
+  <button type="button">Run reconciliation</button>
+  <ul>
+    <li>Payout #1042 vs sales $1,200 — diff −$40 — <em>reason: fee not synced</em> (mock)</li>
+    <li>Payout #1043 vs sales $860 — matched</li>
+  </ul>
+</section>
+
+<section class="screen" id="ac-002">
+  <p class="label">AC-002 · US-001 — Empty state</p>
+  <h2>Nothing to reconcile</h2>
+  <p>No sales today. Run again after the next sync.</p>
+</section>
+
+<section class="screen" id="ac-003">
+  <p class="label">AC-003 · US-001 — Access denied (no Run button)</p>
+  <div class="alert" role="alert">Access denied — you need the reconcile:run permission.</div>
+</section>
+
+<section class="screen" id="ac-004">
+  <p class="label">AC-004 · US-001 — Sync failure banner + Retry</p>
+  <div class="alert" role="alert">Sales sync failed. <button type="button">Retry</button></div>
+  <p>No partial diffs shown while sync is broken.</p>
+</section>
+</body>
+</html>

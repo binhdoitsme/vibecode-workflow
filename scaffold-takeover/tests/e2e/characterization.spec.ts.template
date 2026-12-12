@@ -1,0 +1,23 @@
+/**
+ * Characterization test template (Takeover T3) — copy per feature:
+ *   tests/e2e/<feature>.spec.ts
+ * Golden-master rules:
+ *  - MUST pass on untouched baseline code (they pin current behaviour).
+ *  - Failure on untouched code = pre-existing bug -> log in known-issues.md.
+ *  - One scenario per reverse-built AC; tag @characterization in the .feature.
+ *  - Select by role/label/text, never CSS internals.
+ */
+import { test, expect } from '@playwright/test';
+
+test.describe('FEAT-001 characterization: <feature>', () => {
+  test('AC-003: opening Reconcile without permission redirects to /403', async ({ page }) => {
+    await page.goto('/reconcile');
+    await expect(page).toHaveURL(/\/403/);
+  });
+
+  test('AC-001: Run shows diffs with reasons (current behaviour)', async ({ page }) => {
+    await page.goto('/reconcile');
+    await page.getByRole('button', { name: 'Run reconciliation' }).click();
+    await expect(page.getByText(/diff/i)).toBeVisible();
+  });
+});

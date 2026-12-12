@@ -18,20 +18,20 @@
 ## 3. User stories (Phase 1)
 
 | ID | Story | Persona | Priority |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | US-001 | As an Ops lead I want to run reconciliation so that payouts match sales | Ops lead | Must |
 
 ## 4. Business rules
 
 | Rule | Statement |
-|---|---|
+| --- | --- |
 | BR-001 | A run never shows partial diffs when sync failed |
 | BR-002 | Only `reconcile:run` holders see the Run button |
 
 ## 5. Acceptance criteria (Phase 1 gate)
 
 | AC ID | Story | Summary | Edge/error |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AC-001 | US-001 | Run shows diffs with reasons | ☐ |
 | AC-002 | US-001 | No sales → empty state | ☐ |
 | AC-003 | US-001 | No permission → access denied, no Run | ☐ |

@@ -25,7 +25,7 @@ Then:
 ## What's inside
 
 | Path | What |
-|---|---|
+| --- | --- |
 | `CLAUDE.md` | Agent contract: loop, 7 artifacts, skills, tiers, Git §12, Definition of Done |
 | `docs/ba/templates/` | Initiative · feature · AC · traceability · progress · Gherkin test-case templates |
 | `docs/ba/features/FEAT-001-reconcile/` | Worked example packet (brief · ACs · `.feature` · traceability · progress log) — replace with your FEAT-001 |

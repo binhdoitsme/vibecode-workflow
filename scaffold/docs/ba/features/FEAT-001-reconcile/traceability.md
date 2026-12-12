@@ -3,7 +3,7 @@
 `INIT-001 → FEAT-001 → US-001 → AC-00x → Playwright TC → code`
 
 | Initiative | Feature | Story | Acceptance criterion | Gherkin scenario | Playwright test | Code | Status |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | INIT-001 | FEAT-001 | US-001 | AC-001 run reconciliation | `@TC-001` | `AC-001: run…` | `app/reconcile` | ☐ |
 | INIT-001 | FEAT-001 | US-001 | AC-002 no sales — empty | `@TC-002` | `AC-002: empty…` | `app/reconcile` | ☐ |
 | INIT-001 | FEAT-001 | US-001 | AC-003 no permission | `@TC-003` | `AC-003: denied…` | `api/reconcile/run` | ☐ |
