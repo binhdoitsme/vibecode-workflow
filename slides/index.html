@@ -218,7 +218,7 @@ body{background-color:var(--bg)}
     <h2>Template B: feature request</h2>
     <p class="lede">Copy to <code>docs/ba/features/FEAT-###-&lt;slug&gt;/</code>. That folder is the feature’s evidence trail for the whole loop.</p>
     <div class="grid grid2">
-      <div class="card"><h3>Packet contents</h3><ul><li><code>feature-brief.md</code> — problem, outcome, scope / non-goals, assumptions</li><li><code>acceptance-criteria.md</code> — <code>AC-###</code> Given/When/Then + edge &amp; error cases</li><li><code>traceability.md</code> — <code>INIT → FEAT → US → AC → TC → code</code></li><li><code>progress-log.md</code> — one entry per iteration (see artifacts slide)</li></ul><p class="small muted">Templates live in <code>docs/ba/templates/</code> — five files: initiative, feature brief, ACs, traceability, progress log.</p></div>
+      <div class="card"><h3>Packet contents</h3><ul><li><code>feature-brief.md</code> — problem, outcome, scope / non-goals, assumptions</li><li><code>acceptance-criteria.md</code> — <code>AC-###</code> Given/When/Then + edge &amp; error cases</li><li><code>traceability.md</code> — <code>INIT → FEAT → US → AC → TC → code</code></li><li><code>progress-log.md</code> — one entry per iteration, AUTO-updated at every gate (no prompt)</li></ul><p class="small muted">Templates live in <code>docs/ba/templates/</code> — five files: initiative, feature brief, ACs, traceability, progress log.</p></div>
       <div class="card"><h3>Gate before coding</h3><ul class="check"><li>Brief reviewed; non-goals written down</li><li>Every <code>US-###</code> has ACs incl. edge/error</li><li>Open questions answered — or parked as stated assumptions</li><li>Reviewer can restate the feature from docs alone</li></ul></div>
     </div>
     <pre><code># FEAT-001: 1-click payout reconciliation
@@ -343,9 +343,9 @@ npm run test:e2e                  # green = Phase 4 done</code></pre>
     <tr><td>INIT-001</td><td>FEAT-001</td><td>US-001</td><td>AC-004 sync failed — banner + Retry</td><td><code>AC-004: sync…</code></td><td><code>api/reconcile/sync</code></td><td>☐ red</td></tr></table></div>
     <div class="grid grid2">
       <div class="card"><h3>Orphan checks (block Done)</h3><ul class="check"><li>No AC without a test</li><li>No test without an AC</li><li>No screen without US/AC label</li><li>No code beyond ACs (scope creep → new FEAT)</li></ul></div>
-      <div class="card"><h3>Maintain it</h3><p><code>traceability.md</code> in the FEAT folder, from <code>docs/ba/templates/traceability-matrix-template.md</code>. Update it in Phase 5 — Haiku can do the plumbing; Opus reviews gaps.</p></div>
+      <div class="card"><h3>Auto-maintained — no prompt needed</h3><p><code>traceability.md</code> + <code>progress-log.md</code> update themselves at every phase gate (unprompted Haiku): one row per <code>AC-###</code>, phase commit hash, orphan checks. You only spot-check orphans at Phase 5.</p></div>
     </div>
-    <div class="chips"><span class="chip model-haiku">Haiku: matrix upkeep</span><span class="chip model-opus">Opus: gap review</span></div>
+    <div class="chips"><span class="chip model-haiku">Haiku: AUTO — matrix + progress upkeep</span><span class="chip model-opus">Opus: gap review</span></div>
   </div>
 </section>
 
@@ -606,6 +606,7 @@ var I18N_VI = {
  "Appendix": "Phụ lục",
  "Appendix · repo map & links": "Phụ lục · bản đồ repo & link",
  "Artifact": "Đầu ra",
+ "Auto-maintained — no prompt needed": "Tự duy trì — không cần prompt",
  "BA docs": "Tài liệu BA",
  "Before & while building": "Trước & trong khi xây dựng",
  "Big-bang commit; nothing revertable or reviewable per phase": "Một commit khổng lồ; không hoàn tác/duyệt được theo giai đoạn",
@@ -686,6 +687,7 @@ var I18N_VI = {
  "Green Next.js code": "Code Next.js (green)",
  "Green suite": "Bộ test (green)",
  "Haiku — lower": "Haiku — thấp hơn",
+ "Haiku: AUTO — matrix + progress upkeep": "Haiku: TỰ ĐỘNG — duy trì ma trận + nhật ký tiến độ",
  "Haiku: draft progress-log entry from evidence": "Haiku: soạn mục nhật ký tiến độ từ bằng chứng",
  "Haiku: matrix upkeep": "Haiku: duy trì ma trận",
  "Haiku: mechanical variants (same card, empty state)": "Haiku: biến thể cơ học (cùng card, trạng thái trống)",
@@ -992,6 +994,7 @@ var I18N_VI = {
  "minimal → green (Phase 4)": "tối thiểu → green (Giai đoạn 4)",
  "no real data, no auth, no persistence yet. If it needs a backend to be reviewable, the AC is underspecified — go back to Phase 1.": "chưa có dữ liệu thật, chưa có đăng nhập, chưa lưu trữ. Nếu cần backend mới duyệt được, AC đang thiếu đặc tả — quay lại Giai đoạn 1.",
  "not": "không phải",
+ "one entry per iteration, AUTO-updated at every gate (no prompt)": "một mục mỗi vòng lặp, TỰ CẬP NHẬT tại mỗi cổng (không cần prompt)",
  "one phase, no history rewrite. See the Git slide (#slide-16).": "một giai đoạn, không viết lại lịch sử. Xem slide Git (#slide-16).",
  "or": "hoặc",
  "out": "ngoài phạm vi",
@@ -999,6 +1002,7 @@ var I18N_VI = {
  "progress · docs · prototype · Gherkin tests · code · git · verify": "tiến độ · tài liệu · prototype · test Gherkin · code · git · kiểm chứng",
  "progress · docs · prototype · tests · code": "tiến độ · tài liệu · prototype · test · code",
  "progress · docs · prototype · tests · code · git commits": "tiến độ · tài liệu · prototype · test · code · commit git",
+ "progress-log.md": "progress-log.md",
  "prototypes/ui/reconcile/": "prototypes/ui/reconcile/",
  "recorded": "đã ghi",
  "red for the right reason": "red vì đúng lý do",
@@ -1017,6 +1021,7 @@ var I18N_VI = {
  "the disciplined way": "theo kỷ luật bài bản",
  "the next phase starts. Tests (red) land in git before code (green) — history itself proves TDD.": "giai đoạn tiếp theo bắt đầu. Test (red) vào git trước code (green) — chính lịch sử chứng minh TDD.",
  "the next phase — never one big-bang at the end": "giai đoạn tiếp theo — không bao giờ gom một cục ở cuối",
+ "traceability.md": "traceability.md",
  "types:": "loại:",
  "with rationale": "kèm lý do",
  "your progress report.": "báo cáo tiến độ của bạn.",

@@ -115,6 +115,7 @@ INIT-001 → FEAT-003 → US-012 → AC-004 → TC (Playwright test) → app/...
 
 - Every `AC-###` has ≥1 Playwright test. Every test names its `AC-###`. Every prototype screen names its `US-###`.
 - Maintain `traceability.md` in the feature folder from `docs/ba/templates/traceability-matrix-template.md`. Orphan ACs (no test) block "done".
+- **Auto-assigned (no prompt needed):** `traceability.md` and `progress-log.md` maintain themselves. At every phase gate the agent MUST, unprompted: (1) add/update one matrix row per `AC-###` (INIT→FEAT→US→AC→TC→code), (2) append the phase's commit hash to the progress-log table, (3) run the orphan checks and fix or flag orphans in the report. Running a Haiku subagent in parallel is the default. The human still spot-checks orphans at Phase 5 — but never has to ask.
 
 ## 6. Skill discipline
 
@@ -131,7 +132,7 @@ Rule: **match model power to decision ambiguity, not to task size.** Fresh subag
 |---|---|---|
 | **Opus** (better) | Ambiguous requirements, architecture/API shape, coverage & code review, the "is this actually right?" gate | Phase 1 trade-offs, Phase 3 coverage review, Phase 4 architecture + final review |
 | **Sonnet** (mid) | Implementation from a settled spec/plan, test authoring, prototype builds | Phases 2–4 main build work |
-| **Haiku** (lower) | Mechanical, well-specified, high-volume: summaries, traceability upkeep, test-run reports, format conversions | Progress-log drafting, suite-run summaries, doc plumbing |
+| **Haiku** (lower) | Mechanical, well-specified, high-volume: summaries, traceability upkeep, test-run reports, format conversions | **AUTO-assigned:** traceability + progress-log upkeep (unprompted, §5); progress-log drafting, suite-run summaries, doc plumbing |
 
 - Delegate via `Agent` (`subagent_type` as fits: `Plan` for design, `Explore` for codebase sweeps, `general-purpose`/fork for implementation) or `subagent-driven-development` skill for plan execution.
 - **Do not spawn** for a lookup answerable in 1–2 tool calls, or for trivial edits — that spends more than it saves.

@@ -160,7 +160,7 @@ body{background-color:var(--bg)}
     <tr><td>Feature brief + stories</td><td>Brief, US-###, rules</td><td>Problem, outcome, priorities</td></tr>
     <tr><td>Acceptance criteria</td><td>AC-### incl. edge/error cases</td><td>Behaviour wording — nothing untestable</td></tr>
     <tr><td>Gherkin test cases</td><td>@TC-### scenarios, UI-visible words</td><td>Coverage vs every AC-###</td></tr>
-    <tr><td>Traceability + progress</td><td>Matrix rows, commit-hash table</td><td>Orphan checks, next step</td></tr></table></div>
+    <tr><td>Traceability + progress</td><td><strong>AUTO:</strong> matrix rows, commit-hash table — no prompt</td><td>Spot-check orphans at Phase 5</td></tr></table></div>
     <div class="callout"><strong>Golden rule:</strong> if the AI invents a decision (KPI target, permission rule, scope), mark it <code>ASSUMPTION:</code> and confirm or strike it. A silent invention becomes a silent bug.</div>
     <div class="chips"><span class="chip skill">Skills: using-superpowers → brainstorming</span><span class="chip model-opus">Opus: your review gate</span><span class="chip model-sonnet">Sonnet: drafting</span></div>
   </div>
@@ -248,17 +248,14 @@ UI-visible words (buttons, messages). Review: every AC covered?</code></pre>
 <!-- 7 TRACEABILITY + PROGRESS -->
 <section class="slide" data-title="Assign · Traceability & progress" data-title-vi="Giao · Truy vết & tiến độ">
   <div class="slide-inner">
-    <p class="eyebrow">Per iteration · Phase 5 · mostly mechanical</p>
-    <h2>Assign: traceability &amp; progress log</h2>
-    <pre><code>Update FEAT-001 traceability.md + progress-log.md from the
-templates. Add one matrix row per AC (INIT→FEAT→US→AC→TC→code);
-paste this iteration's phase commit hashes into the log table.
-Flag any AC with no scenario as ORPHAN — invent nothing.</code></pre>
+    <p class="eyebrow">Per iteration · Phase 5 · AUTO-ASSIGNED — no prompt needed</p>
+    <h2>Auto-assigned: traceability &amp; progress log</h2>
+    <div class="callout"><strong>No prompt needed.</strong> At every phase gate the agent updates both files unprompted (Haiku subagent, in parallel): one matrix row per <code>AC-###</code>, the phase commit hash, and orphan checks — fixing or flagging orphans itself. You only spot-check orphans at Phase 5.</div>
     <div class="grid grid2">
-      <div class="card"><h3>AI-maintained</h3><ul><li>Matrix rows as ACs/tests land</li><li>Hash table per phase commit</li><li>Chat summary: progress · docs · prototype · tests · code · git</li></ul></div>
+      <div class="card"><h3>Agent does it automatically</h3><ul><li>Matrix rows as ACs/tests land</li><li>Hash table per phase commit</li><li>Chat summary: progress · docs · prototype · tests · code · git</li></ul></div>
       <div class="card"><h3>You check</h3><ul class="check"><li>Orphan checks all clear (§5 spine)</li><li>Hashes match <code>git log</code></li><li>Next step is one concrete thing</li></ul></div>
     </div>
-    <div class="chips"><span class="chip skill">Skill: verification-before-completion</span><span class="chip model-haiku">Haiku: upkeep + summaries</span><span class="chip model-opus">Opus: gap review</span><span class="chip out">Out: commit phase 5</span></div>
+    <div class="chips"><span class="chip skill">Skill: verification-before-completion</span><span class="chip model-haiku">Haiku: AUTO — traceability + progress upkeep</span><span class="chip model-opus">Opus: gap review</span><span class="chip out">Out: commit phase 5</span></div>
   </div>
 </section>
 
@@ -385,6 +382,7 @@ var I18N_VI = {
  "ASSUMPTION: marked": "Đã đánh dấu ASSUMPTION:",
  "Acceptance criteria": "Tiêu chí nghiệm thu",
  "Add guardrails: ASSUMPTION:, keep IDs, short": "Thêm rào chắn: ASSUMPTION:, giữ ID, ngắn gọn",
+ "Agent does it automatically": "Agent tự làm",
  "Anti-patterns": "Các anti-pattern",
  "Approve when": "Duyệt khi",
  "Approving a 200-line draft unread": "Duyệt bản nháp 200 dòng mà không đọc",
@@ -392,6 +390,7 @@ var I18N_VI = {
  "Assign: feature brief, stories & acceptance criteria": "Giao: brief feature, story & tiêu chí nghiệm thu",
  "Assign: product initiative (INIT-###)": "Giao: initiative sản phẩm (INIT-###)",
  "Assign: traceability & progress log": "Giao: truy vết & nhật ký tiến độ",
+ "Auto-assigned: traceability & progress log": "Tự động giao: truy vết & nhật ký tiến độ",
  "Behaviour wording — nothing untestable": "Diễn đạt hành vi — không viết điều không kiểm chứng được",
  "Brief, US-###, rules": "Brief, US-###, quy tắc",
  "CLAUDE.md": "CLAUDE.md",
@@ -425,6 +424,7 @@ var I18N_VI = {
  "Golden rule:": "Quy tắc vàng:",
  "Good output looks like": "Kết quả đạt yêu cầu thì thế này",
  "Guardrails": "Rào chắn",
+ "Haiku: AUTO — traceability + progress upkeep": "Haiku: TỰ ĐỘNG — duy trì truy vết + nhật ký tiến độ",
  "Haiku: upkeep + summaries": "Haiku: duy trì + tóm tắt",
  "Hash table per phase commit": "Bảng hash commit theo từng giai đoạn",
  "Hashes match": "Hash khớp",
@@ -453,6 +453,7 @@ var I18N_VI = {
  "Paste 5–10 bullet facts (your answers)": "Dán 5–10 gạch đầu dòng dữ kiện (câu trả lời của bạn)",
  "Per feature · Phase 3 · human-readable layer": "Mỗi feature · Giai đoạn 3 · lớp dễ đọc",
  "Per feature · Phases 0–1": "Mỗi feature · Giai đoạn 0–1",
+ "Per iteration · Phase 5 · AUTO-ASSIGNED — no prompt needed": "Mỗi vòng lặp · Giai đoạn 5 · TỰ ĐỘNG GIAO — không cần prompt",
  "Per iteration · Phase 5 · mostly mechanical": "Mỗi vòng lặp · Giai đoạn 5 · phần lớn việc theo khuôn mẫu",
  "Personas are departments, not people with jobs": "Persona là cả một phòng ban, không phải con người với việc cần làm",
  "Phase gate": "Cổng giai đoạn",
